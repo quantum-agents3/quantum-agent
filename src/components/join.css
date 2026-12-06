@@ -24,8 +24,14 @@ input.mono{font-family:var(--mono)!important;font-size:15px!important}
 
 .jpass{max-width:720px;margin:0 auto}
 .jpass h2{max-width:none;overflow-wrap:anywhere}
-.jcard{margin:28px 0 14px;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 1px var(--line)}
-.jcard canvas{display:block;width:100%;height:auto;aspect-ratio:1200/675;background:#04050b}
+.jcard{--rx:0deg;--ry:0deg;margin:28px 0 16px;perspective:1400px}
+.jcard .jtilt{position:relative;border-radius:3.33%/5.93%;overflow:hidden;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(138,107,255,.18)}
+.jcard.live .jtilt{transition:transform .08s linear}
+.jcard canvas{display:block;width:100%;height:auto;aspect-ratio:1200/675}
+.jcard .jtilt::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 48%,rgba(77,243,255,.10) 52%,transparent 62%);background-size:250% 100%;background-position:120% 0;animation:jsheen 2.4s .6s cubic-bezier(.4,0,.2,1) both;mix-blend-mode:screen}
+@keyframes jsheen{to{background-position:-30% 0}}
+html.lite .jcard .jtilt::after{animation:none;opacity:0}
+@media(prefers-reduced-motion:reduce){.jcard .jtilt{transform:none!important}.jcard .jtilt::after{animation:none;opacity:0}}
 .jrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .jblock{margin-top:26px;text-align:left}
 .jlabelrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -41,5 +47,5 @@ input.mono{font-family:var(--mono)!important;font-size:15px!important}
 [data-theme=light] .jtask{background:rgba(255,255,255,.6)}
 [data-theme=light] .jtask.done{background:rgba(0,160,190,.06)}
 [data-theme=light] .jpass textarea{background:#fff}
-[data-theme=light] .jcard{box-shadow:0 20px 50px rgba(20,40,90,.18)}
+[data-theme=light] .jcard .jtilt{box-shadow:0 24px 60px rgba(20,40,90,.25)}
 @media(max-width:520px){.jtask{grid-template-columns:28px minmax(0,1fr);gap:10px;padding:14px}.jnum{width:28px;height:28px;font-size:12px}.jcopy{flex-direction:column}}

@@ -141,6 +141,20 @@ function PassPanel({ pass, onEdit }) {
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
+  const tilt = e => {
+    if (e.pointerType !== 'mouse') return
+    const el = e.currentTarget, b = el.getBoundingClientRect()
+    const nx = (e.clientX - b.left) / b.width - .5, ny = (e.clientY - b.top) / b.height - .5
+    el.classList.add('live')
+    el.style.setProperty('--ry', `${nx * 10}deg`)
+    el.style.setProperty('--rx', `${-ny * 8}deg`)
+  }
+  const untilt = e => {
+    const el = e.currentTarget
+    el.classList.remove('live')
+    el.style.setProperty('--rx', '0deg')
+    el.style.setProperty('--ry', '0deg')
+  }
   const canShareFile = file && navigator.canShare?.({ files: [file] })
   const shareFile = () => navigator.share({ files: [file], text }).catch(() => {})
 
@@ -149,8 +163,10 @@ function PassPanel({ pass, onEdit }) {
       <h2>You're in, <span className="grad">@{pass.x}</span>.</h2>
       <p className="soft mt16">Share your pass. Everyone who joins with your link counts as your invite, and top inviters get in first.</p>
 
-      <div className="jcard">
-        <canvas ref={canvas} width="1200" height="675" role="img" aria-label={`Quantum Agent early access pass for @${pass.x}, invite code ${pass.ref.toUpperCase()}`} />
+      <div className="jcard" onPointerMove={tilt} onPointerLeave={untilt}>
+        <div className="jtilt">
+          <canvas ref={canvas} width="1200" height="675" role="img" aria-label={`Quantum Agent early access pass for @${pass.x}, invite code ${pass.ref.toUpperCase()}`} />
+        </div>
       </div>
       <div className="jrow">
         <button type="button" className="btn sm" onClick={download} disabled={!file}>Download card</button>
