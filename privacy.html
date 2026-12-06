@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="theme-color" content="#04050b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="How Quantum Agent handles the information you give us on this website." />
+    <title>Privacy Policy · Quantum Agent</title>
+    <link rel="canonical" href="https://quantum-agent-seven.vercel.app/privacy" />
+    <script>
+      (function () {
+        var r = document.documentElement, t = 'dark'
+        try { t = localStorage.getItem('qa-theme') || 'dark' } catch (e) {}
+        r.dataset.theme = t === 'light' ? 'light' : 'dark'
+        if (t === 'light') document.querySelector('meta[name=theme-color]').setAttribute('content', '#eef2fb')
+      })()
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/privacy.jsx"></script>
+  </body>
+</html>

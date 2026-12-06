@@ -26,7 +26,7 @@ export default function Join() {
             <button className="btn glow" type="submit" disabled={state.busy}>{state.busy ? 'Sending…' : <>Request access <span className="arr">→</span></>}</button>
           </form>
           <p className={`ok${state.err ? ' bad' : ''}`} aria-live="polite">{state.msg}</p>
-          <p className="fnote">We only use your email to contact you about Quantum Agent.</p>
+          <p className="fnote">We only use your email to contact you about Quantum Agent. <a href="./privacy">Privacy policy</a></p>
         </div>
       </div>
     </section>

@@ -1,6 +1,7 @@
 import Logo from './Logo.jsx'
 import MotionToggle from './MotionToggle.jsx'
 import Socials from './Socials.jsx'
+import { CONTACT_EMAIL } from '../site.js'
 
 const COLS = [
   ['Product', [['how', 'How it works'], ['lab', 'Quantum lab'], ['chat', 'Agent chat'], ['pricing', 'Pricing'], ['card', 'Quantum Card · soon']]],
@@ -8,19 +9,19 @@ const COLS = [
   ['Company', [['join', 'Early access'], ['join', 'Contact'], ['top', 'Back to top']]],
 ]
 
-export default function Footer() {
+export default function Footer({ base = '' }) {
   return (
     <footer className="band pt0">
       <div className="wrap">
         <div className="cols">
           <div>
-            <a className="logo" href="#top"><Logo size={26} />Quantum Agent</a>
+            <a className="logo" href={`${base}#top`}><Logo size={26} />Quantum Agent</a>
             <p className="soft ftext">Parallel reasoning agents that explore, interfere and commit.</p>
           </div>
           {COLS.map(([head, links]) => (
             <div key={head}>
               <h4>{head}</h4>
-              {links.map(([id, label]) => <a key={label} href={`#${id}`}>{label}</a>)}
+              {links.map(([id, label]) => <a key={label} href={`${base}#${id}`}>{label}</a>)}
             </div>
           ))}
         </div>
@@ -28,7 +29,7 @@ export default function Footer() {
         <div className="legal">
           <span>© 2026 Quantum Agent</span>
           <MotionToggle />
-          <span>A concept site. Contact: hello@quantumagent.example</span>
+          <span><a href="./privacy">Privacy</a> · Contact: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></span>
         </div>
         <Socials />
       </div>

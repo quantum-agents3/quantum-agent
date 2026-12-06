@@ -107,3 +107,5 @@
 .ok.bad{color:#ffb44d}
 [data-theme=light] .ok.bad{color:#b45309}
 .fnote{margin-top:6px;font-size:13px;color:var(--dim)}
+.fnote a,.legal a{color:inherit;text-underline-offset:3px}
+.fnote a:hover,.legal a:hover{color:var(--cyan)}

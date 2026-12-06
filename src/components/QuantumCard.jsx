@@ -119,6 +119,7 @@ export default function QuantumCard() {
             <button className="btn glow" type="submit" disabled={wl.busy}>{wl.busy ? 'Sending…' : <>Join waitlist <span className="arr">→</span></>}</button>
           </form>
           <p className={`ok${wl.err ? ' bad' : ''}`} aria-live="polite">{wl.msg}</p>
+          <p className="fnote">No spam. <a href="./privacy">Privacy policy</a></p>
         </div>
       </div>
     </section>
