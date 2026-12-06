@@ -32,3 +32,7 @@ All animation is switched off when the visitor's system asks for reduced motion.
 `base: './'` in `vite.config.js` keeps asset paths relative, so `dist/` works from any folder or static host.
 
 Prices, demo answers and the contact address are sample content. The early access form does not send anything yet.
+
+## Deploy
+
+Pushing to `main` deploys to production on Vercel: https://quantum-agent-seven.vercel.app
