@@ -7,7 +7,14 @@ export default defineConfig({
   base: './',
   build: {
     rollupOptions: {
-      input: { main: 'index.html', privacy: 'privacy.html' },
+      input: {
+        main: 'index.html',
+        docs: 'docs.html',
+        faq: 'faq.html',
+        risk: 'risk.html',
+        terms: 'terms.html',
+        privacy: 'privacy.html',
+      },
     },
   },
 })

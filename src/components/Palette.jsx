@@ -21,6 +21,11 @@ const ITEMS = [
   ['Action', 'Switch day / night mode', toggleTheme, 'theme dark light day night mode'],
   ['Action', 'Toggle lite motion', () => setMotion(isLite() ? 'full' : 'lite'), 'performance motion lite smooth fast'],
   ['Go to', 'Swarm trace', () => go('trace'), 'trace timeline'],
+  ['Page', 'Docs', () => { location.href = './docs' }, 'documentation quickstart api reference sdk'],
+  ['Page', 'All FAQs', () => { location.href = './faq' }, 'questions help'],
+  ['Page', 'Risk disclosure', () => { location.href = './risk' }, 'risks limits safety'],
+  ['Page', 'Terms of use', () => { location.href = './terms' }, 'legal terms'],
+  ['Page', 'Privacy policy', () => { location.href = './privacy' }, 'privacy data legal'],
   ['Action', 'Back to top', () => go('top'), 'top'],
 ]
 

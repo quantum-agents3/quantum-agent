@@ -5,8 +5,8 @@ import { CONTACT_EMAIL } from '../site.js'
 
 const COLS = [
   ['Product', [['how', 'How it works'], ['lab', 'Quantum lab'], ['chat', 'Agent chat'], ['pricing', 'Pricing'], ['card', 'Quantum Card · soon']]],
-  ['Developers', [['api', 'API explorer'], ['calculator', 'Calculator'], ['faq', 'FAQ']]],
-  ['Company', [['join', 'Early access'], ['join', 'Contact'], ['top', 'Back to top']]],
+  ['Developers', [['./docs', 'Docs'], ['api', 'API explorer'], ['calculator', 'Calculator'], ['./faq', 'FAQ']]],
+  ['Company', [['join', 'Early access'], ['./risk', 'Risk disclosure'], ['./terms', 'Terms of use'], ['./privacy', 'Privacy policy']]],
 ]
 
 export default function Footer({ base = '' }) {
@@ -21,7 +21,7 @@ export default function Footer({ base = '' }) {
           {COLS.map(([head, links]) => (
             <div key={head}>
               <h4>{head}</h4>
-              {links.map(([id, label]) => <a key={label} href={`${base}#${id}`}>{label}</a>)}
+              {links.map(([id, label]) => <a key={label} href={id.startsWith('./') ? id : `${base}#${id}`}>{label}</a>)}
             </div>
           ))}
         </div>
@@ -29,7 +29,7 @@ export default function Footer({ base = '' }) {
         <div className="legal">
           <span>© 2026 Quantum Agent</span>
           <MotionToggle />
-          <span><a href="./privacy">Privacy</a> · Contact: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></span>
+          <span>Contact: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></span>
         </div>
         <Socials />
       </div>

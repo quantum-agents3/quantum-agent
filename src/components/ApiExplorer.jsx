@@ -90,7 +90,7 @@ export default function ApiExplorer() {
       <div className="wrap">
         <div className="head" data-r>
           <div><span className="tag">// api &amp; sdk</span><h2><Split text="An API that streams every branch" /></h2></div>
-          <p>REST endpoints, server-sent events for live traces, and typed SDKs. Edit a request, send it to the sandbox, then copy the same call in your language.</p>
+          <p>REST endpoints, server-sent events for live traces, and typed SDKs. Edit a request, send it to the sandbox, then copy the same call in your language. <a className="more" href="./docs">Read the docs →</a></p>
         </div>
         <div className="api glass" data-r>
           <aside className="eps" role="tablist" aria-label="Endpoints">

@@ -109,3 +109,8 @@
 .fnote{margin-top:6px;font-size:13px;color:var(--dim)}
 .fnote a,.legal a{color:inherit;text-underline-offset:3px}
 .fnote a:hover,.legal a:hover{color:var(--cyan)}
+
+/* "read more" links on the home page */
+a.more{display:inline-block;margin-top:14px;color:var(--cyan);text-decoration:none;font-weight:600;font-size:15px}
+a.more:hover{text-decoration:underline;text-underline-offset:3px}
+p a.more{margin:0 0 0 6px}

@@ -1,0 +1,67 @@
+import { useState } from 'react'
+import DocPage from '../components/DocPage.jsx'
+import { CONTACT_EMAIL } from '../site.js'
+
+const GROUPS = [
+  ['Product', [
+    ['What is Quantum Agent?', 'A service that runs a swarm of AI agents on one task at the same time. Each agent tries a different approach, they check each other\'s work, and the swarm returns the single answer the evidence supports best, with a trace of how it got there.'],
+    ['Does this use a real quantum computer?', 'No. Quantum Agent runs on ordinary cloud hardware. The name comes from the method: many candidate answers held at once, weighted by evidence, and collapsed to one at the end.'],
+    ['How is this different from asking one AI model?', 'One model follows one line of reasoning, and if that line is wrong you rarely find out. A swarm explores several lines at once and keeps only the claims that survive cross-checking, so mistakes are more likely to be caught before you see them.'],
+    ['Which models can I use?', 'Any major model provider through your own keys, or our hosted defaults. You can mix models within one swarm.'],
+    ['Can it act, or only answer?', 'Both. Give agents write tools and they can open pull requests, file tickets or update records, with approval steps you define. We recommend starting read-only.'],
+    ['How do I know the answer is right?', 'You can\'t be certain, and neither can we. Every answer comes with its trace: the branches that won, the checks they passed and the confidence when the swarm committed. Review the evidence before acting on anything important. See the Risks page.'],
+  ]],
+  ['Pricing and billing', [
+    ['Is running many agents expensive?', 'Each extra branch costs one more agent run, but weak branches are pruned early, so most tasks finish well before every agent completes. The calculator on the home page estimates cost before you run anything.'],
+    ['Can I cap what I spend?', 'Yes. Set a monthly limit per API key or per team. A run that would pass the limit is refused before it starts.'],
+    ['Is there a free plan?', 'Yes. The Explorer plan includes 4 agents per task and 100 runs a month at no cost.'],
+    ['When will I be charged?', 'Nothing is charged during early access. Paid plans will be billed monthly, and we will email you before any charge starts.'],
+  ]],
+  ['Security and data', [
+    ['Is my data used to train models?', 'No. Prompts, tool results and answers are never used to train models, ours or anyone else\'s.'],
+    ['Where does my data go?', 'On Enterprise plans everything runs in your own cloud account and region. On other plans, data is processed by us and the model providers you choose, and kept only as long as your trace retention setting.'],
+    ['What do you do with my waitlist email?', 'We use it only to contact you about Quantum Agent, never sell it, and delete it when you ask. The Privacy page has the details.'],
+  ]],
+  ['Quantum Card', [
+    ['What is the Quantum Card?', 'A planned card that lets each agent in a swarm spend within limits you set, with larger purchases needing a quorum of agents to agree. It is not available yet.'],
+    ['Can I use the Quantum Card today?', 'No. It has not been issued, holds no money and cannot make payments. The card on this site is a design preview. Joining the waitlist only means we will email you when there is news.'],
+    ['Will the Quantum Card be a bank account or crypto wallet?', 'Details are not final. Any card we launch will be issued with a licensed partner and come with its own terms, which you will see before signing up.'],
+  ]],
+  ['Account and access', [
+    ['How do I get access?', 'Join the early access list on the home page. We are onboarding teams in small groups and will email you when your spot opens.'],
+    ['How do I delete my data?', `Email ${CONTACT_EMAIL} from the address you signed up with and we will delete it within 30 days.`],
+  ]],
+]
+
+export default function Faq() {
+  const [q, setQ] = useState('')
+  const term = q.trim().toLowerCase()
+  const groups = GROUPS.map(([g, items]) => [g, items.filter(([a, b]) => !term || `${a} ${b}`.toLowerCase().includes(term))]).filter(([, items]) => items.length)
+  const count = groups.reduce((n, [, items]) => n + items.length, 0)
+  return (
+    <DocPage
+      page="faq"
+      tag="// faq"
+      title={<>Questions, <span className="grad">answered.</span></>}
+      lead="The short version of how Quantum Agent works, what it costs, and what happens to your data."
+    >
+      <div className="fsearch">
+        <label htmlFor="fq" className="flabel">Search questions</label>
+        <input id="fq" type="text" value={q} onChange={e => setQ(e.target.value)} placeholder="Search questions…" autoComplete="off" />
+        <span className="fcount" aria-live="polite">{term ? `${count} result${count === 1 ? '' : 's'}` : ''}</span>
+      </div>
+      {groups.map(([g, items]) => (
+        <section key={g} className="fgroup">
+          <h2>{g}</h2>
+          {items.map(([a, b]) => (
+            <details key={a} open={!!term}>
+              <summary>{a}<span className="pm" aria-hidden="true">+</span></summary>
+              <p>{b}</p>
+            </details>
+          ))}
+        </section>
+      ))}
+      {!count && <p className="fnone">No questions match “{q}”. Try another word, or email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>}
+    </DocPage>
+  )
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="theme-color" content="#04050b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Answers to common questions about Quantum Agent: how it works, pricing, data and the Quantum Card." />
+    <title>FAQ · Quantum Agent</title>
+    <meta property="og:title" content="FAQ · Quantum Agent" />
+    <meta property="og:description" content="Answers to common questions about Quantum Agent: how it works, pricing, data and the Quantum Card." />
+    <meta property="og:image" content="https://quantum-agent-seven.vercel.app/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://quantum-agent-seven.vercel.app/faq" />
+    <script>
+      (function () {
+        var r = document.documentElement, t = 'dark'
+        try { t = localStorage.getItem('qa-theme') || 'dark' } catch (e) {}
+        r.dataset.theme = t === 'light' ? 'light' : 'dark'
+        if (t === 'light') document.querySelector('meta[name=theme-color]').setAttribute('content', '#eef2fb')
+      })()
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body data-page="faq">
+    <div id="root"></div>
+    <script type="module" src="/src/page.jsx"></script>
+  </body>
+</html>

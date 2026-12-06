@@ -1,5 +1,4 @@
-import Logo from './Logo.jsx'
-import ThemeButton from './ThemeButton.jsx'
+import DocPage from '../components/DocPage.jsx'
 import { CONTACT_EMAIL, POLICY_DATE } from '../site.js'
 
 const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
@@ -55,39 +54,13 @@ const SECTIONS = [
 
 export default function Privacy() {
   return (
-    <>
-      <nav className="scrolled pnav">
-        <a className="logo" href="./" aria-label="Quantum Agent home">
-          <Logo size={26} />
-          <span>Quantum Agent</span>
-        </a>
-        <ThemeButton />
-        <a className="btn sm" href="./">← Back to site</a>
-      </nav>
-      <main className="band policy">
-        <div className="wrap">
-          <header className="phead">
-            <span className="tag">// privacy policy</span>
-            <h1>Your data, <span className="grad">kept small.</span></h1>
-            <p className="soft">Last updated {POLICY_DATE}. This page explains what information the Quantum Agent website collects, why, and what you can do about it.</p>
-          </header>
-          <div className="pbody">
-            <aside className="ptoc" aria-label="On this page">
-              <span className="k">On this page</span>
-              {SECTIONS.map(([id, h]) => <a key={id} href={`#${id}`}>{h}</a>)}
-            </aside>
-            <article className="pdoc glass">
-              <p className="psum"><b>In short:</b> we only store the email you type into a signup form, we use it only to contact you about Quantum Agent, we never sell it, and you can ask us to delete it at any time.</p>
-              {SECTIONS.map(([id, h, body]) => (
-                <section key={id} id={id}>
-                  <h2>{h}</h2>
-                  {body}
-                </section>
-              ))}
-            </article>
-          </div>
-        </div>
-      </main>
-    </>
+    <DocPage
+      page="privacy"
+      tag="// privacy policy"
+      title={<>Your data, <span className="grad">kept small.</span></>}
+      lead={`Last updated ${POLICY_DATE}. This page explains what information the Quantum Agent website collects, why, and what you can do about it.`}
+      summary={<><b>In short:</b> we only store the email you type into a signup form, we use it only to contact you about Quantum Agent, we never sell it, and you can ask us to delete it at any time.</>}
+      sections={SECTIONS}
+    />
   )
 }
