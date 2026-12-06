@@ -1,8 +1,9 @@
 import Logo from './Logo.jsx'
 import MotionToggle from './MotionToggle.jsx'
+import Socials from './Socials.jsx'
 
 const COLS = [
-  ['Product', [['how', 'How it works'], ['lab', 'Quantum lab'], ['chat', 'Agent chat'], ['pricing', 'Pricing']]],
+  ['Product', [['how', 'How it works'], ['lab', 'Quantum lab'], ['chat', 'Agent chat'], ['pricing', 'Pricing'], ['card', 'Quantum Card · soon']]],
   ['Developers', [['api', 'API explorer'], ['calculator', 'Calculator'], ['faq', 'FAQ']]],
   ['Company', [['join', 'Early access'], ['join', 'Contact'], ['top', 'Back to top']]],
 ]
@@ -29,6 +30,7 @@ export default function Footer() {
           <MotionToggle />
           <span>A concept site. Contact: hello@quantumagent.example</span>
         </div>
+        <Socials />
       </div>
     </footer>
   )

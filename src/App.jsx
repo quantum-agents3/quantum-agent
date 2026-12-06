@@ -14,6 +14,7 @@ import Features from './components/Features.jsx'
 import Calculator from './components/Calculator.jsx'
 import ApiExplorer from './components/ApiExplorer.jsx'
 import UseCases from './components/UseCases.jsx'
+import QuantumCard from './components/QuantumCard.jsx'
 import Pricing from './components/Pricing.jsx'
 import Faq from './components/Faq.jsx'
 import Join from './components/Join.jsx'
@@ -39,6 +40,7 @@ export default function App() {
         <Calculator />
         <ApiExplorer />
         <UseCases />
+        <QuantumCard />
         <Pricing />
         <Faq />
         <Join />

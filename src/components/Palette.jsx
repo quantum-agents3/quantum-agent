@@ -11,6 +11,7 @@ const ITEMS = [
   ['Go to', 'Swarm calculator', () => go('calculator'), 'cost calculator'],
   ['Go to', 'API & SDK', () => go('api'), 'api sdk docs'],
   ['Go to', 'Platform features', () => go('features'), 'features'],
+  ['Go to', 'Quantum Card (coming soon)', () => go('card'), 'card payment spend wallet waitlist'],
   ['Go to', 'Pricing', () => go('pricing'), 'pricing plans'],
   ['Go to', 'FAQ', () => go('faq'), 'faq questions'],
   ['Action', 'Run the swarm demo', () => { go('demo'); setTimeout(() => window.dispatchEvent(new Event('qa:run-demo')), 500) }, 'run'],

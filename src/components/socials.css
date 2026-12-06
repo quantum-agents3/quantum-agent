@@ -1,0 +1,8 @@
+/* social links */
+.socials{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:26px;padding-bottom:env(safe-area-inset-bottom,0px)}
+.soc{--b:var(--cyan);display:grid;place-items:center;width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:#ffffff0a;color:var(--soft);transition:color .25s,border-color .25s,background .25s,transform .25s,box-shadow .25s}
+.soc svg{width:20px;height:20px;fill:currentColor}
+.soc.x{--b:var(--ink)}.soc.discord{--b:#5865f2}.soc.github{--b:var(--ink)}.soc.twitch{--b:#9146ff}
+.soc:hover,.soc:focus-visible{color:var(--b);border-color:color-mix(in srgb,var(--b) 55%,transparent);background:color-mix(in srgb,var(--b) 12%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--b) 30%,transparent)}
+@media (hover:hover){.soc:hover{transform:translateY(-3px)}}
+[data-theme=light] .soc{background:#ffffffbf}

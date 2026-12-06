@@ -12,7 +12,7 @@ export default function Nav() {
           <span>Quantum Agent</span>
         </a>
         <div className="links">
-          {NAV.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+          {NAV.map(([id, label]) => <a key={id} href={`#${id}`}>{label}{id === 'card' && <span className="nsoon">soon</span>}</a>)}
         </div>
         <ThemeButton />
         <button type="button" className="kbtn" onClick={() => window.dispatchEvent(new Event('qa:palette'))} aria-label="Open command palette"><span>⌘K</span></button>

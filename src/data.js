@@ -5,6 +5,7 @@ export const NAV = [
   ['chat', 'Chat'],
   ['api', 'API'],
   ['pricing', 'Pricing'],
+  ['card', 'Card'],
 ]
 
 export const PRESETS = [
