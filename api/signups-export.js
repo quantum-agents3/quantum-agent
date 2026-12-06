@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { get, list } from '@vercel/blob'
+import { readState, xpOf } from './_xp.js'
 
 // Password-protected CSV export of all waitlist signups.
 // Open /api/signups-export in a browser; it asks for a password (any username),
@@ -7,7 +8,7 @@ import { get, list } from '@vercel/blob'
 // Add ?list=early-access or ?list=card to export one list only.
 
 const LISTS = new Set(['early-access', 'card'])
-const COLUMNS = ['email', 'list', 'signed_up_at', 'country', 'page', 'wallet', 'x_username', 'followed_x', 'ref_code', 'referred_by', 'referrals']
+const COLUMNS = ['email', 'list', 'signed_up_at', 'country', 'page', 'wallet', 'x_username', 'followed_x', 'ref_code', 'referred_by', 'referrals', 'xp', 'checkins', 'streak', 'last_checkin', 'duplicate']
 
 const text = (status, body, headers = {}) =>
   new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', ...headers } })
@@ -69,12 +70,16 @@ export async function GET(request) {
   const counts = {}
   for (const r of records) if (r.referred_by) counts[r.referred_by] = (counts[r.referred_by] || 0) + 1
 
+  let users = {}
+  try { users = (await readState()).users } catch (e) { console.error('xp read failed', e?.message) }
+
   const rows = [COLUMNS.join(',')]
   for (const r of records) {
     rows.push([
       r.email, r.list, r.at, r.country, r.page,
       r.wallet, r.x, r.followed_x ? 'clicked' : '', r.ref, r.referred_by,
       r.ref ? counts[r.ref] || 0 : '',
+      ...(users[r.ref] ? [xpOf(users[r.ref]), users[r.ref].ci, users[r.ref].streak, users[r.ref].last, users[r.ref].dup ? 'yes' : ''] : ['', '', '', '', '']),
     ].map(cell).join(','))
   }
 

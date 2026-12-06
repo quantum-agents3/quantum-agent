@@ -5,6 +5,7 @@ import {
   EMAIL_OK, WALLET_OK, X_OK, cleanX, readReferrer, loadPass, savePass, clearPass,
   refLink, shareTexts, postUrl, drawPass,
 } from '../referral.js'
+import { POINTS, checkIn, fetchBoard, untilReset, xpChanged } from '../xp.js'
 import './join.css'
 
 const FOLLOW_URL = X_HANDLE ? `https://x.com/intent/follow?screen_name=${encodeURIComponent(X_HANDLE)}` : 'https://x.com'
@@ -22,7 +23,7 @@ export default function Join() {
           ) : (
             <>
               <h2>Stop betting on a <span className="grad">single</span> chain of thought.</h2>
-              <p className="soft mt16">Finish four quick tasks to join early access. You'll get your own invite link and a pass to share.</p>
+              <p className="soft mt16">Finish four quick tasks to join early access and earn XP. You'll get your own invite link and a pass to share.</p>
               <Tasks onDone={p => { savePass(p); setPass(p) }} />
             </>
           )}
@@ -53,7 +54,7 @@ function Tasks({ onDone }) {
     if (missing) { setState({ busy: false, msg: missing[1], err: true }); return }
     setState({ busy: true, msg: '', err: false })
     const r = await signup(e.currentTarget, 'early-access', { wallet: f.wallet.trim(), x: cleanX(f.x), followed: true, ref: referrer })
-    if (r.ok && r.ref) onDone({ ref: r.ref, x: r.x || cleanX(f.x), wallet: f.wallet.trim().toLowerCase() })
+    if (r.ok && r.ref) { onDone({ ref: r.ref, key: r.key, x: r.x || cleanX(f.x), wallet: f.wallet.trim().toLowerCase() }); xpChanged() }
     else if (r.ok) setState({ busy: false, msg: "You're on the list.", err: false })
     else setState({ busy: false, msg: r.error, err: true })
   }
@@ -102,7 +103,7 @@ function Task({ n, done, label, htmlFor, children }) {
     <div className={`jtask${done ? ' done' : ''}`}>
       <span className="jnum" aria-hidden="true">{done ? '✓' : n}</span>
       <div className="jbody">
-        <Label className="jlabel" {...(htmlFor ? { htmlFor } : {})}>{label}{done && <span className="sr"> (done)</span>}</Label>
+        <Label className="jlabel" {...(htmlFor ? { htmlFor } : {})}>{label}{done && <span className="sr"> (done)</span>}<span className="jxp">+{POINTS.task} XP</span></Label>
         {children}
       </div>
     </div>
@@ -161,7 +162,9 @@ function PassPanel({ pass, onEdit }) {
   return (
     <div className="jpass">
       <h2>You're in, <span className="grad">@{pass.x}</span>.</h2>
-      <p className="soft mt16">Share your pass. Everyone who joins with your link counts as your invite, and top inviters get in first.</p>
+      <p className="soft mt16">Check in every day and share your pass. Each friend who joins with your link earns you {POINTS.invite} XP.</p>
+
+      <XpPanel pass={pass} onEdit={onEdit} />
 
       <div className="jcard" onPointerMove={tilt} onPointerLeave={untilt}>
         <div className="jtilt">
@@ -195,6 +198,53 @@ function PassPanel({ pass, onEdit }) {
       </div>
 
       <p className="fnote"><button type="button" className="jlink" onClick={onEdit}>Not you, or need to change your details? Fill in the tasks again</button></p>
+    </div>
+  )
+}
+
+function XpPanel({ pass, onEdit }) {
+  const [me, setMe] = useState(null)
+  const [total, setTotal] = useState(0)
+  const [state, setState] = useState({ busy: false, msg: '', err: false })
+  const [, tick] = useState(0)
+
+  useEffect(() => {
+    let live = true
+    const load = () => fetchBoard(pass.ref, 1).then(d => { if (live && d.ok) { setMe(d.me || null); setTotal(d.total) } })
+    load()
+    window.addEventListener('qa-xp', load)
+    const t = setInterval(() => tick(n => n + 1), 60000)
+    return () => { live = false; window.removeEventListener('qa-xp', load); clearInterval(t) }
+  }, [pass.ref])
+
+  const doCheckIn = async () => {
+    setState({ busy: true, msg: '', err: false })
+    const r = await checkIn(pass)
+    if (r.ok) {
+      setMe(r.me)
+      setState({ busy: false, msg: r.already ? 'Already checked in today.' : `+${r.gained} XP. See you tomorrow!`, err: false })
+      xpChanged()
+    } else setState({ busy: false, msg: r.error, err: true })
+  }
+
+  const checked = me?.checkedInToday
+  return (
+    <div className="jxpbox">
+      <div className="jstats">
+        <div className="jstat big"><span className="k">Your XP</span><b className="grad">{me ? me.xp.toLocaleString() : '…'}</b></div>
+        <div className="jstat"><span className="k">Rank</span><b>{me?.rank ? `#${me.rank}` : '…'}</b>{total > 0 && <small>of {total}</small>}</div>
+        <div className="jstat"><span className="k">Invites</span><b>{me ? me.invites : '…'}</b></div>
+        <div className="jstat"><span className="k">Streak</span><b>{me ? `${me.streak} day${me.streak === 1 ? '' : 's'}` : '…'}</b></div>
+      </div>
+      {pass.key ? (
+        <button type="button" className={`btn ${checked ? 'jdone' : 'glow'} jcheck`} onClick={doCheckIn} disabled={state.busy || checked || !me}>
+          {state.busy ? 'Checking in…' : checked ? <>Checked in ✓ <span className="soft">· next in {untilReset()}</span></> : <>Daily check-in <span className="jplus">+{POINTS.checkin} XP</span></>}
+        </button>
+      ) : (
+        <p className="jhint">To turn on daily check-ins on this device, <button type="button" className="jlink" onClick={onEdit}>fill in the tasks again</button>. Your XP and invites stay the same.</p>
+      )}
+      <p className={`ok${state.err ? ' bad' : ''}`} aria-live="polite">{state.msg}</p>
+      <a className="jboard" href="#leaderboard">See the leaderboard →</a>
     </div>
   )
 }

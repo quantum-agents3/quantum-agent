@@ -18,6 +18,7 @@ import QuantumCard from './components/QuantumCard.jsx'
 import Pricing from './components/Pricing.jsx'
 import Faq from './components/Faq.jsx'
 import Join from './components/Join.jsx'
+import Leaderboard from './components/Leaderboard.jsx'
 import Footer from './components/Footer.jsx'
 
 export default function App() {
@@ -44,6 +45,7 @@ export default function App() {
         <Pricing />
         <Faq />
         <Join />
+        <Leaderboard />
       </main>
       <Footer />
     </>

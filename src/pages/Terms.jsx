@@ -15,6 +15,15 @@ const SECTIONS = [
     <p>Give us an email address, wallet address and X username that are your own. We handle them as described in the <a href="./privacy">Privacy Policy</a>.</p>
     <p><b>Invites and referrals.</b> Each early access signup gets an invite link. We may use the number of people who join through your link to decide when you get access. Invites only count for real, separate people: we may remove referrals or signups that look automated, duplicated or fake, and may change or end the referral programme at any time. Referrals and the early access pass have no cash value. Unless we announce otherwise in writing, they do not entitle you to tokens, airdrops, payments or any other reward.</p>
   </>],
+  ['xp', 'XP and leaderboard', <>
+    <p>Early access members earn XP: 10 XP for each early access task, 100 XP for each person who joins with their invite link and finishes the tasks, and 20 XP for each daily check-in (once per day, resetting at midnight UTC). The public leaderboard ranks members by XP.</p>
+    <ul>
+      <li>XP has no cash value. It is not a token, currency or security, cannot be bought, sold or transferred, and does not promise an airdrop, reward or payment.</li>
+      <li>We may use XP to decide the order of early access invites, and may announce perks for top members. Any perk will come with its own rules.</li>
+      <li>Invites only count once per real person. Signups that reuse an X username or wallet, or that look automated or fake, earn no invite XP and may be removed with the XP they earned.</li>
+      <li>We may change the points, reset the leaderboard or end the programme at any time.</li>
+    </ul>
+  </>],
   ['use', 'Acceptable use', <>
     <p>Do not use this site to:</p>
     <ul>
