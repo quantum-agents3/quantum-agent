@@ -31,8 +31,12 @@ All animation is switched off when the visitor's system asks for reduced motion.
 
 `base: './'` in `vite.config.js` keeps asset paths relative, so `dist/` works from any folder or static host.
 
-Prices, demo answers and the contact address are sample content. The early access form does not send anything yet.
+Prices, demo answers and the contact address are sample content.
 
 ## Deploy
 
 Pushing to `main` deploys to production on Vercel: https://quantum-agent-seven.vercel.app
+
+## Signups
+
+Both forms (early access and the Quantum Card waitlist) post to `api/signup.js`, a Vercel function that stores each email as a private JSON file in the `quantum-agent-signups` Vercel Blob store, under `signups/early-access/` or `signups/card/`. A repeat signup overwrites the same file instead of adding a duplicate. View or download them in the Vercel dashboard: Storage → quantum-agent-signups → Browser.

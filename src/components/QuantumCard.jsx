@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import Logo from './Logo.jsx'
+import { signup } from '../signup.js'
 import './card.css'
 
 const FINISHES = [
@@ -20,8 +21,8 @@ const WL_KEY = 'qa-card-wl'
 export default function QuantumCard() {
   const [finish, setFinish] = useState('void')
   const [flip, setFlip] = useState(false)
-  const [msg, setMsg] = useState(() => {
-    try { return localStorage.getItem(WL_KEY) ? "You're on the waitlist on this device." : '' } catch { return '' }
+  const [wl, setWl] = useState(() => {
+    try { return { busy: false, err: false, msg: localStorage.getItem(WL_KEY) ? "You're already on the card waitlist." : '' } } catch { return { busy: false, err: false, msg: '' } }
   })
   const scene = useRef(null)
 
@@ -39,10 +40,16 @@ export default function QuantumCard() {
     s.setProperty('--rx', '0deg'); s.setProperty('--ry', '0deg'); s.setProperty('--px', '30%'); s.setProperty('--py', '20%')
   }
 
-  const join = e => {
+  const join = async e => {
     e.preventDefault()
-    try { localStorage.setItem(WL_KEY, '1') } catch { /* private mode */ }
-    setMsg("You're on the waitlist. This is a concept page, so nothing was sent.")
+    const form = e.currentTarget
+    setWl({ busy: true, err: false, msg: '' })
+    const r = await signup(form, 'card')
+    if (r.ok) {
+      form.reset()
+      try { localStorage.setItem(WL_KEY, '1') } catch { /* private mode */ }
+      setWl({ busy: false, err: false, msg: "You're on the card waitlist. We'll email you before launch." })
+    } else setWl({ busy: false, err: true, msg: r.error })
   }
 
   return (
@@ -107,10 +114,11 @@ export default function QuantumCard() {
           </ul>
           <form className="qwl" onSubmit={join} data-r>
             <label htmlFor="cardmail" className="flabel">Email for the card waitlist</label>
-            <input id="cardmail" type="email" required placeholder="name@company.com" />
-            <button className="btn glow" type="submit">Join waitlist <span className="arr">→</span></button>
+            <input id="cardmail" name="email" type="email" required maxLength={254} autoComplete="email" placeholder="name@company.com" />
+            <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+            <button className="btn glow" type="submit" disabled={wl.busy}>{wl.busy ? 'Sending…' : <>Join waitlist <span className="arr">→</span></>}</button>
           </form>
-          <p className="ok" aria-live="polite">{msg}</p>
+          <p className={`ok${wl.err ? ' bad' : ''}`} aria-live="polite">{wl.msg}</p>
         </div>
       </div>
     </section>

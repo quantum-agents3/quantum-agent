@@ -101,3 +101,9 @@
 .logo{flex:none}
 @media(max-width:860px){.tbtn{margin-left:auto}nav .btn{margin-left:0}}
 @media(max-width:420px){nav{gap:8px;padding:6px 6px 6px 12px}nav .logo{font-size:13px;gap:8px}.tbtn{width:36px;min-height:36px}nav .btn.sm{padding:0 12px;font-size:13px}}
+
+/* signup forms */
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.ok.bad{color:#ffb44d}
+[data-theme=light] .ok.bad{color:#b45309}
+.fnote{margin-top:6px;font-size:13px;color:var(--dim)}
