@@ -1,5 +1,6 @@
 import Logo from './Logo.jsx'
 import { NAV } from '../data.js'
+import ThemeButton from './ThemeButton.jsx'
 
 export default function Nav() {
   return (
@@ -13,6 +14,7 @@ export default function Nav() {
         <div className="links">
           {NAV.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
         </div>
+        <ThemeButton />
         <button type="button" className="kbtn" onClick={() => window.dispatchEvent(new Event('qa:palette'))} aria-label="Open command palette"><span>⌘K</span></button>
         <a className="btn glow sm" href="#join">Early access</a>
       </nav>

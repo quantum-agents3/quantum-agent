@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import watchOnScreen from '../useOnScreen.js'
+import { isLite } from '../perf.js'
 
 const REDUCE = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -16,7 +17,7 @@ export default function StageCanvas({ stage }) {
     const parts = Array.from({ length: 90 }, (_, i) => ({ path: i % 7, p: (i * 0.137) % 1, sp: 0.0025 + ((i * 13) % 10) / 4000 }))
 
     function size() {
-      const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2)
+      const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, isLite() ? 1 : 2)
       W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
     const bez = (t, a, b, c, d) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d }
@@ -143,7 +144,8 @@ export default function StageCanvas({ stage }) {
     const onVis = () => { cancelAnimationFrame(raf); if (on && !document.hidden) raf = requestAnimationFrame(frame) }
     const unwatch = watchOnScreen(cv, v => { on = v; onVis() })
     document.addEventListener('visibilitychange', onVis)
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); unwatch(); document.removeEventListener('visibilitychange', onVis) }
+    addEventListener('qa:perf', size)
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); unwatch(); document.removeEventListener('visibilitychange', onVis); removeEventListener('qa:perf', size) }
   }, [])
 
   return <canvas ref={ref} className="stagecv" aria-hidden="true" />

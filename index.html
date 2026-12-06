@@ -7,6 +7,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Quantum Agent runs a swarm of reasoning agents in parallel and commits to one verified answer." />
     <title>Quantum Agent</title>
+    <script>
+      (function () {
+        var r = document.documentElement, t = 'dark'
+        try { t = localStorage.getItem('qa-theme') || 'dark' } catch (e) {}
+        r.dataset.theme = t === 'light' ? 'light' : 'dark'
+        if (t === 'light') document.querySelector('meta[name=theme-color]').setAttribute('content', '#eef2fb')
+      })()
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />

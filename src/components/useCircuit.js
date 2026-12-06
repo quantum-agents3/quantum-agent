@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import watchOnScreen from '../useOnScreen.js'
+import { isLite } from '../perf.js'
 
 const N = 6
 const GATES = ['H', 'Plan', 'Tool', 'Check', 'Vote']
@@ -110,7 +111,7 @@ export default function useCircuit(ref) {
     }
 
     function size() {
-      const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2)
+      const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, isLite() ? 1 : 2)
       W = r.width; H = r.height
       cv.width = W * dpr; cv.height = H * dpr
       cx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -122,7 +123,9 @@ export default function useCircuit(ref) {
     size()
     const kick = () => { cancelAnimationFrame(raf); if (!reduce && on && !document.hidden) raf = requestAnimationFrame(frame) }
     const unwatch = watchOnScreen(cv, v => { on = v; kick() })
+    const onPerf = () => { size(); kick() }
     document.addEventListener('visibilitychange', kick)
-    return () => { ro.disconnect(); cancelAnimationFrame(raf); unwatch(); document.removeEventListener('visibilitychange', kick) }
+    addEventListener('qa:perf', onPerf)
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); unwatch(); document.removeEventListener('visibilitychange', kick); removeEventListener('qa:perf', onPerf) }
   }, [ref])
 }

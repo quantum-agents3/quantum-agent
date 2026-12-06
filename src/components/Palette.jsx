@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { toggleTheme } from '../theme.js'
+import { isLite, setMotion } from '../perf.js'
 
 const go = id => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 const ITEMS = [
@@ -15,6 +17,9 @@ const ITEMS = [
   ['Action', 'Ask the agent a question', () => { go('chat'); setTimeout(() => document.getElementById('ask')?.focus({ preventScroll: true }), 600) }, 'question'],
   ['Action', 'Copy Python install command', () => navigator.clipboard?.writeText('pip install quantum-agent').catch(() => {}), 'pip python install'],
   ['Action', 'Request early access', () => { go('join'); setTimeout(() => document.getElementById('email')?.focus({ preventScroll: true }), 600) }, 'signup email'],
+  ['Action', 'Switch day / night mode', toggleTheme, 'theme dark light day night mode'],
+  ['Action', 'Toggle lite motion', () => setMotion(isLite() ? 'full' : 'lite'), 'performance motion lite smooth fast'],
+  ['Go to', 'Swarm trace', () => go('trace'), 'trace timeline'],
   ['Action', 'Back to top', () => go('top'), 'top'],
 ]
 

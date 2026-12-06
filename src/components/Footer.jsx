@@ -1,4 +1,5 @@
 import Logo from './Logo.jsx'
+import MotionToggle from './MotionToggle.jsx'
 
 const COLS = [
   ['Product', [['how', 'How it works'], ['lab', 'Quantum lab'], ['chat', 'Agent chat'], ['pricing', 'Pricing']]],
@@ -25,6 +26,7 @@ export default function Footer() {
         <div className="giant" aria-hidden="true">QUANTUM</div>
         <div className="legal">
           <span>© 2026 Quantum Agent</span>
+          <MotionToggle />
           <span>A concept site. Contact: hello@quantumagent.example</span>
         </div>
       </div>

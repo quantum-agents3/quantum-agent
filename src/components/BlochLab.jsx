@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Split from './Split.jsx'
 import watchOnScreen from '../useOnScreen.js'
+import { isLite } from '../perf.js'
 
 const REDUCE = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const S2 = Math.SQRT1_2
@@ -46,7 +47,7 @@ export default function BlochLab() {
     const parts = Array.from({ length: 140 }, (_, i) => ({ a: (i * 2.399) % 6.283, r: 0.04 + ((i * 37) % 100) / 900, z: ((i * 53) % 100) / 100 - 0.5, sp: 0.4 + ((i * 17) % 10) / 10 }))
 
     function size() {
-      const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2)
+      const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, isLite() ? 1 : 2)
       W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
     const proj = (p, R) => {
@@ -127,7 +128,9 @@ export default function BlochLab() {
     }
     s.kick = () => { cancelAnimationFrame(raf); if (on && !document.hidden) raf = requestAnimationFrame(frame) }
     const unwatch = watchOnScreen(cv, v => { on = v; s.kick() })
+    const onPerf = () => { size(); s.kick() }
     document.addEventListener('visibilitychange', s.kick)
+    addEventListener('qa:perf', onPerf)
 
     const down = e => { s.drag = { x: e.clientX, y: e.clientY, yaw: s.yaw, pitch: s.pitch }; s.idle = 0; cv.setPointerCapture(e.pointerId) }
     const move = e => {
@@ -142,7 +145,7 @@ export default function BlochLab() {
     const ro = new ResizeObserver(() => { size(); s.kick() })
     ro.observe(cv)
     size(); raf = requestAnimationFrame(frame)
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); unwatch(); document.removeEventListener('visibilitychange', s.kick); cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up) }
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); unwatch(); document.removeEventListener('visibilitychange', s.kick); removeEventListener('qa:perf', onPerf); cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up) }
   }, [])
 
   const s = st.current
