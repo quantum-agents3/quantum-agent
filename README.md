@@ -1,0 +1,34 @@
+# Quantum Agent
+
+Landing page for Quantum Agent, built with Vite + React.
+
+## Run
+
+```bash
+npm install
+npm run dev      # dev server at http://localhost:5173
+npm run build    # production build in dist/
+npm run preview  # serve the build locally
+```
+
+## Structure
+
+- `src/data.js`: all copy and lists (nav, demo presets, features, pricing, FAQ, code sample). Edit text here.
+- `src/components/`: one component per section (`Hero`, `Demo`, `Pricing`, …).
+- `src/components/useCircuit.js`: the animated canvas circuit in the hero.
+- `src/components/Background.jsx`: fixed particle field, glow orbs and grid behind the page.
+- `src/useFx.js`: scroll reveal (`data-r` attribute), scroll progress bar, hero tilt, glass card spotlight.
+- `src/components/Scramble.jsx`, `Counter.jsx`: text decode and number count-up effects.
+- `src/components/BlochLab.jsx`: interactive Bloch sphere (gates as rotations, measurement, 1000-shot sampling).
+- `src/components/StageCanvas.jsx`: superposition, interference and measurement animations for "How it works".
+- `src/components/AgentChat.jsx`: chat that streams answers from Claude through the artifact `sample` capability, with tools (`estimate_swarm`, `open_section`). Falls back to scripted offline answers when that capability is not available, for example on your own hosting.
+- `src/components/Calculator.jsx` + `src/swarmMath.js`: illustrative accuracy and cost model, shared with the chat tool.
+- `src/components/ApiExplorer.jsx`: endpoint list, editable JSON request, mock streaming responses, SDK snippets in cURL/Python/TypeScript/Go.
+- `src/components/Palette.jsx`: command palette (Ctrl/⌘ + K). `Boot.jsx`: first-visit boot sequence. `Cursor.jsx`: pointer glow on mouse devices.
+- `src/index.css`: all styles, colour tokens at the top. Fonts: Unbounded, Manrope, JetBrains Mono.
+
+All animation is switched off when the visitor's system asks for reduced motion.
+
+`base: './'` in `vite.config.js` keeps asset paths relative, so `dist/` works from any folder or static host.
+
+Prices, demo answers and the contact address are sample content. The early access form does not send anything yet.
