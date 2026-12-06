@@ -41,4 +41,6 @@ Pushing to `main` deploys to production on Vercel: https://quantum-agent-seven.v
 
 Both forms (early access and the Quantum Card waitlist) post to `api/signup.js`, a Vercel function that stores each email as a private JSON file in the `quantum-agent-signups` Vercel Blob store, under `signups/early-access/` or `signups/card/`. A repeat signup overwrites the same file instead of adding a duplicate. View or download them in the Vercel dashboard: Storage → quantum-agent-signups → Browser.
 
-To download every signup as a CSV file, set an `EXPORT_PASSWORD` environment variable (12+ characters) in Vercel, redeploy, then open `/api/signups-export` and enter that password (any username). Add `?list=early-access` or `?list=card` for one list only.
+Early access asks for four tasks: email, EVM wallet address, opening the X follow link and the X username. Each signup gets a stable 8-character invite code (`/?ref=code`), a shareable pass drawn in the browser (`src/referral.js`) and a ready-made post for X. Set the X account to follow in `X_HANDLE` in `src/site.js`. The follow is self-reported: the site cannot check it.
+
+To download every signup as a CSV file, set an `EXPORT_PASSWORD` environment variable (12+ characters) in Vercel, redeploy, then open `/api/signups-export` and enter that password (any username). Add `?list=early-access` or `?list=card` for one list only. Early access rows include wallet, X username, invite code, who referred them and how many people they referred.

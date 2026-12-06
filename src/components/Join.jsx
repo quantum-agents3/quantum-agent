@@ -1,34 +1,192 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { signup } from '../signup.js'
+import { X_HANDLE } from '../site.js'
+import {
+  EMAIL_OK, WALLET_OK, X_OK, cleanX, readReferrer, loadPass, savePass, clearPass,
+  refLink, shareTexts, postUrl, drawPass,
+} from '../referral.js'
+import './join.css'
+
+const FOLLOW_URL = X_HANDLE ? `https://x.com/intent/follow?screen_name=${encodeURIComponent(X_HANDLE)}` : 'https://x.com'
 
 export default function Join() {
-  const [state, setState] = useState({ busy: false, msg: '', err: false })
-  const submit = async e => {
-    e.preventDefault()
-    const form = e.currentTarget
-    setState({ busy: true, msg: '', err: false })
-    const r = await signup(form, 'early-access')
-    if (r.ok) { form.reset(); setState({ busy: false, msg: "You're on the list. We'll email you when your spot opens.", err: false }) }
-    else setState({ busy: false, msg: r.error, err: true })
-  }
+  const [pass, setPass] = useState(loadPass)
   return (
     <section className="band pt0" id="join">
       <div className="wrap">
         <div className="final glass" data-r>
           <div className="glowball" aria-hidden="true" />
           <span className="tag">// early access</span>
-          <h2>Stop betting on a <span className="grad">single</span> chain of thought.</h2>
-          <p className="soft mt16">Join the early access list and we'll set up your first swarm with you.</p>
-          <form onSubmit={submit}>
-            <label htmlFor="email" className="flabel">Work email</label>
-            <input id="email" name="email" type="email" required maxLength={254} autoComplete="email" placeholder="name@company.com" />
-            <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-            <button className="btn glow" type="submit" disabled={state.busy}>{state.busy ? 'Sending…' : <>Request access <span className="arr">→</span></>}</button>
-          </form>
-          <p className={`ok${state.err ? ' bad' : ''}`} aria-live="polite">{state.msg}</p>
-          <p className="fnote">We only use your email to contact you about Quantum Agent. <a href="./privacy">Privacy policy</a></p>
+          {pass ? (
+            <PassPanel pass={pass} onEdit={() => { clearPass(); setPass(null) }} />
+          ) : (
+            <>
+              <h2>Stop betting on a <span className="grad">single</span> chain of thought.</h2>
+              <p className="soft mt16">Finish four quick tasks to join early access. You'll get your own invite link and a pass to share.</p>
+              <Tasks onDone={p => { savePass(p); setPass(p) }} />
+            </>
+          )}
         </div>
       </div>
     </section>
+  )
+}
+
+function Tasks({ onDone }) {
+  const [f, setF] = useState({ email: '', wallet: '', x: '' })
+  const [followed, setFollowed] = useState(false)
+  const [state, setState] = useState({ busy: false, msg: '', err: false })
+  const [referrer] = useState(readReferrer)
+  const set = k => e => setF(v => ({ ...v, [k]: e.target.value }))
+
+  const done = [EMAIL_OK(f.email), WALLET_OK(f.wallet), followed, X_OK(f.x)]
+  const count = done.filter(Boolean).length
+
+  const submit = async e => {
+    e.preventDefault()
+    const missing = [
+      [done[0], 'Enter a valid email address (task 1).'],
+      [done[1], 'Enter a valid EVM wallet address: 0x followed by 40 characters (task 2).'],
+      [done[2], 'Follow us on X first (task 3).'],
+      [done[3], 'Enter your X username (task 4).'],
+    ].find(([ok]) => !ok)
+    if (missing) { setState({ busy: false, msg: missing[1], err: true }); return }
+    setState({ busy: true, msg: '', err: false })
+    const r = await signup(e.currentTarget, 'early-access', { wallet: f.wallet.trim(), x: cleanX(f.x), followed: true, ref: referrer })
+    if (r.ok && r.ref) onDone({ ref: r.ref, x: r.x || cleanX(f.x), wallet: f.wallet.trim().toLowerCase() })
+    else if (r.ok) setState({ busy: false, msg: "You're on the list.", err: false })
+    else setState({ busy: false, msg: r.error, err: true })
+  }
+
+  return (
+    <form className="jform" onSubmit={submit} noValidate>
+      {referrer && <p className="jref">Invited with code <b>{referrer.toUpperCase()}</b></p>}
+      <div className="jprog" aria-hidden="true"><i style={{ width: `${count * 25}%` }} /></div>
+      <p className="jcount">{count} of 4 tasks done</p>
+
+      <Task n={1} done={done[0]} label="Your email" htmlFor="email">
+        <input id="email" name="email" type="email" required maxLength={254} autoComplete="email" placeholder="name@company.com" value={f.email} onChange={set('email')} />
+      </Task>
+
+      <Task n={2} done={done[1]} label="EVM wallet address" htmlFor="wallet">
+        <input id="wallet" name="wallet" type="text" className="mono" required maxLength={42} autoComplete="off" spellCheck={false} autoCapitalize="off" placeholder="0x…" value={f.wallet} onChange={set('wallet')} />
+        <p className="jhint">Public address only (Ethereum, Base, Arbitrum and other EVM chains). We will never ask for your seed phrase or for you to sign anything.</p>
+      </Task>
+
+      <Task n={3} done={done[2]} label={X_HANDLE ? `Follow @${X_HANDLE} on X` : 'Follow Quantum Agent on X'}>
+        <a className={`btn sm jfollow${followed ? ' on' : ''}`} href={FOLLOW_URL} target="_blank" rel="noopener noreferrer" onClick={() => setFollowed(true)}>
+          <XIcon /> {followed ? 'Opened · follow there' : 'Follow on X'}
+        </a>
+      </Task>
+
+      <Task n={4} done={done[3]} label="Your X username" htmlFor="xuser">
+        <div className="jat">
+          <span aria-hidden="true">@</span>
+          <input id="xuser" name="x" type="text" required maxLength={40} autoComplete="off" spellCheck={false} autoCapitalize="off" placeholder="username" value={f.x} onChange={set('x')} />
+        </div>
+      </Task>
+
+      <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <button className="btn glow jsubmit" type="submit" disabled={state.busy}>
+        {state.busy ? 'Sending…' : <>Get my invite link <span className="arr">→</span></>}
+      </button>
+      <p className={`ok${state.err ? ' bad' : ''}`} aria-live="polite">{state.msg}</p>
+      <p className="fnote">We use these details only for Quantum Agent early access. <a href="./privacy">Privacy policy</a> · <a href="./terms#waitlist">Terms</a></p>
+    </form>
+  )
+}
+
+function Task({ n, done, label, htmlFor, children }) {
+  const Label = htmlFor ? 'label' : 'span'
+  return (
+    <div className={`jtask${done ? ' done' : ''}`}>
+      <span className="jnum" aria-hidden="true">{done ? '✓' : n}</span>
+      <div className="jbody">
+        <Label className="jlabel" {...(htmlFor ? { htmlFor } : {})}>{label}{done && <span className="sr"> (done)</span>}</Label>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function PassPanel({ pass, onEdit }) {
+  const canvas = useRef(null)
+  const texts = shareTexts(pass.ref)
+  const [pick, setPick] = useState(0)
+  const [text, setText] = useState(texts[0])
+  const [copied, setCopied] = useState('')
+  const [file, setFile] = useState(null)
+  const link = refLink(pass.ref)
+
+  useEffect(() => {
+    let live = true
+    drawPass(canvas.current, pass).then(() => {
+      canvas.current?.toBlob(b => {
+        if (live && b) setFile(new File([b], `quantum-agent-pass-${pass.ref}.png`, { type: 'image/png' }))
+      }, 'image/png')
+    })
+    return () => { live = false }
+  }, [pass])
+
+  const copy = async (value, what) => {
+    try { await navigator.clipboard.writeText(value); setCopied(what) } catch { setCopied('') }
+    setTimeout(() => setCopied(''), 1800)
+  }
+  const next = () => { const i = (pick + 1) % texts.length; setPick(i); setText(texts[i]) }
+  const download = () => {
+    if (!file) return
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(file)
+    a.download = file.name
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+  const canShareFile = file && navigator.canShare?.({ files: [file] })
+  const shareFile = () => navigator.share({ files: [file], text }).catch(() => {})
+
+  return (
+    <div className="jpass">
+      <h2>You're in, <span className="grad">@{pass.x}</span>.</h2>
+      <p className="soft mt16">Share your pass. Everyone who joins with your link counts as your invite, and top inviters get in first.</p>
+
+      <div className="jcard">
+        <canvas ref={canvas} width="1200" height="675" role="img" aria-label={`Quantum Agent early access pass for @${pass.x}, invite code ${pass.ref.toUpperCase()}`} />
+      </div>
+      <div className="jrow">
+        <button type="button" className="btn sm" onClick={download} disabled={!file}>Download card</button>
+        {canShareFile && <button type="button" className="btn sm" onClick={shareFile}>Share card</button>}
+      </div>
+
+      <div className="jblock">
+        <label className="jlabel" htmlFor="reflink">Your invite link</label>
+        <div className="jcopy">
+          <input id="reflink" type="text" readOnly value={link} onFocus={e => e.target.select()} />
+          <button type="button" className="btn sm" onClick={() => copy(link, 'link')}>{copied === 'link' ? 'Copied ✓' : 'Copy'}</button>
+        </div>
+      </div>
+
+      <div className="jblock">
+        <div className="jlabelrow">
+          <label className="jlabel" htmlFor="posttext">Post for X</label>
+          <button type="button" className="jlink" onClick={next}>↻ Another version</button>
+        </div>
+        <textarea id="posttext" rows={6} value={text} onChange={e => setText(e.target.value)} maxLength={500} />
+        <div className="jrow">
+          <a className="btn glow" href={postUrl(text)} target="_blank" rel="noopener noreferrer"><XIcon /> Post on X</a>
+          <button type="button" className="btn sm" onClick={() => copy(text, 'text')}>{copied === 'text' ? 'Copied ✓' : 'Copy text'}</button>
+        </div>
+        <p className="jhint">X opens with this text ready. To add the card, download it and attach it to your post.</p>
+      </div>
+
+      <p className="fnote"><button type="button" className="jlink" onClick={onEdit}>Not you, or need to change your details? Fill in the tasks again</button></p>
+    </div>
+  )
+}
+
+function XIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+      <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+    </svg>
   )
 }

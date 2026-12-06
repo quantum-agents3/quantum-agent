@@ -29,6 +29,8 @@ const GROUPS = [
   ]],
   ['Account and access', [
     ['How do I get access?', 'Join the early access list on the home page. We are onboarding teams in small groups and will email you when your spot opens.'],
+    ['Why do you ask for a wallet address?', 'So we can recognise early supporters later if we announce anything for them. We only need the public address. We will never ask for your seed phrase or private key, or ask you to sign or send anything. Joining does not promise any token, airdrop or reward.'],
+    ['How do invites work?', 'After you finish the early access tasks you get your own invite link and a pass to share. Everyone who joins through your link counts as your invite, and people with more real invites may get access sooner. Fake or automated signups are removed.'],
     ['How do I delete my data?', `Email ${CONTACT_EMAIL} from the address you signed up with and we will delete it within 30 days.`],
   ]],
 ]

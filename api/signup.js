@@ -5,6 +5,25 @@ import { put } from '@vercel/blob'
 // named by a hash of the address so a repeat signup overwrites instead of duplicating.
 const LISTS = new Set(['early-access', 'card'])
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,189}\.[^\s@]{2,63}$/
+const WALLET = /^0x[0-9a-fA-F]{40}$/
+const X_USER = /^[A-Za-z0-9_]{1,15}$/
+const REF = /^[a-hjkmnp-z2-9]{8}$/
+const REF_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789'
+
+// A short, stable referral code for an email (same email always gets the same code).
+function refCode(email) {
+  const bytes = createHash('sha256').update(`qa-ref:${email}`).digest()
+  let code = ''
+  for (let i = 0; i < 8; i++) code += REF_CHARS[bytes[i] % REF_CHARS.length]
+  return code
+}
+
+// Accepts "name", "@name" or a profile link such as https://x.com/name.
+function cleanX(value) {
+  let v = String(value || '').trim()
+  v = v.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0]
+  return v
+}
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), {
@@ -27,6 +46,25 @@ export async function POST(request) {
   if (!LISTS.has(list)) return json(400, { ok: false, error: 'Unknown list.' })
   if (email.length > 254 || !EMAIL.test(email)) return json(400, { ok: false, error: 'Please enter a valid email address.' })
 
+  // Early access also asks for a wallet, an X username and a follow on X.
+  let extra = {}
+  if (list === 'early-access') {
+    const wallet = String(data.wallet || '').trim()
+    const x = cleanX(data.x)
+    if (!WALLET.test(wallet)) return json(400, { ok: false, error: 'Please enter a valid EVM wallet address (0x followed by 40 characters).' })
+    if (!X_USER.test(x)) return json(400, { ok: false, error: 'Please enter a valid X username.' })
+    if (data.followed !== true) return json(400, { ok: false, error: 'Please follow us on X first (task 3).' })
+    const ref = refCode(email)
+    const by = String(data.ref || '').toLowerCase()
+    extra = {
+      wallet: wallet.toLowerCase(),
+      x,
+      followed_x: true,
+      ref,
+      referred_by: REF.test(by) && by !== ref ? by : null,
+    }
+  }
+
   if (!process.env.BLOB_READ_WRITE_TOKEN) return json(503, { ok: false, error: 'Signups are not open yet. Please try again later.' })
 
   const id = createHash('sha256').update(email).digest('hex').slice(0, 32)
@@ -36,6 +74,7 @@ export async function POST(request) {
     at: new Date().toISOString(),
     country: request.headers.get('x-vercel-ip-country') || null,
     page: String(data.page || '').slice(0, 200) || null,
+    ...extra,
   }
 
   try {
@@ -49,7 +88,7 @@ export async function POST(request) {
     console.error('signup store failed', err?.message)
     return json(502, { ok: false, error: 'Could not save your signup. Please try again.' })
   }
-  return json(200, { ok: true })
+  return json(200, extra.ref ? { ok: true, ref: extra.ref, x: extra.x } : { ok: true })
 }
 
 export function GET() {

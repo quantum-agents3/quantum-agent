@@ -13,21 +13,31 @@ const SECTIONS = [
       <li>the country your request came from, as reported by our hosting provider (country only, not your city or IP address);</li>
       <li>the page you signed up from.</li>
     </ul>
+    <p>For early access we also store:</p>
+    <ul>
+      <li>the public EVM wallet address you give us;</li>
+      <li>your X username, and that you opened our X follow link (we cannot see whether you actually followed);</li>
+      <li>your invite code, and the invite code of whoever referred you, if anyone.</li>
+    </ul>
+    <p>A wallet address is public on the blockchain, and anyone can look up its history. We never ask for a private key or seed phrase, and never ask you to sign a message or send a transaction. Anyone asking for those is not us.</p>
     <p>We do not ask for your name, phone number or payment details, and we do not store your IP address with your signup.</p>
   </>],
   ['why', 'How we use it', <>
     <p>We use your email address only to contact you about Quantum Agent: to tell you when your early access spot opens, when the Quantum Card launches, and about closely related product news. Every email will tell you how to stop receiving them.</p>
+    <p>We use your wallet address, X username and invite codes to run early access: to count how many people each person invited, to decide the order of invites, and to recognise early supporters if we announce anything for them later. Your X username and invite code appear on the pass you choose to share; your wallet appears on it shortened.</p>
     <p>We do not sell, rent or trade your information, and we do not use it for advertising.</p>
   </>],
   ['where', 'Where it is stored', <>
     <p>Signups are stored as private files in Vercel Blob storage in the United States (Washington, D.C. region). Only people who run Quantum Agent can read them. Vercel hosts this website and processes requests to it under <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel's privacy policy</a>.</p>
   </>],
   ['device', 'What stays on your device', <>
-    <p>This site does not use cookies, analytics or tracking pixels. It saves three small settings in your browser's local storage so it can remember them on your next visit:</p>
+    <p>This site does not use cookies, analytics or tracking pixels. It saves a few small settings in your browser's local storage so it can remember them on your next visit:</p>
     <ul>
       <li><code>qa-theme</code>: whether you picked day or night mode;</li>
       <li><code>qa-motion</code>: your animation setting (auto, lite or full);</li>
-      <li><code>qa-card-wl</code>: that you already joined the card waitlist on this device.</li>
+      <li><code>qa-card-wl</code>: that you already joined the card waitlist on this device;</li>
+      <li><code>qa-ea</code>: your invite code, X username and wallet address after you join early access, so your pass is still there when you come back;</li>
+      <li><code>qa-ref</code>: the invite code from the link you arrived with, so the right person is credited when you join.</li>
     </ul>
     <p>These never leave your device. You can remove them at any time by clearing this site's data in your browser.</p>
   </>],

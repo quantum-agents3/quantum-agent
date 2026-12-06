@@ -12,7 +12,8 @@ const SECTIONS = [
   </>],
   ['waitlist', 'Waitlists', <>
     <p>Joining a waitlist does not create an account, a contract to provide the service, or a reservation. We may invite people in any order, and we may close a waitlist. The Quantum Card waitlist does not create any financial account or relationship; see the <a href="./risk#card">Risks</a> page.</p>
-    <p>Give us an email address you are allowed to use. We handle it as described in the <a href="./privacy">Privacy Policy</a>.</p>
+    <p>Give us an email address, wallet address and X username that are your own. We handle them as described in the <a href="./privacy">Privacy Policy</a>.</p>
+    <p><b>Invites and referrals.</b> Each early access signup gets an invite link. We may use the number of people who join through your link to decide when you get access. Invites only count for real, separate people: we may remove referrals or signups that look automated, duplicated or fake, and may change or end the referral programme at any time. Referrals and the early access pass have no cash value. Unless we announce otherwise in writing, they do not entitle you to tokens, airdrops, payments or any other reward.</p>
   </>],
   ['use', 'Acceptable use', <>
     <p>Do not use this site to:</p>

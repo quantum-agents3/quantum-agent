@@ -7,7 +7,7 @@ import { get, list } from '@vercel/blob'
 // Add ?list=early-access or ?list=card to export one list only.
 
 const LISTS = new Set(['early-access', 'card'])
-const COLUMNS = ['email', 'list', 'signed_up_at', 'country', 'page']
+const COLUMNS = ['email', 'list', 'signed_up_at', 'country', 'page', 'wallet', 'x_username', 'followed_x', 'ref_code', 'referred_by', 'referrals']
 
 const text = (status, body, headers = {}) =>
   new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', ...headers } })
@@ -65,8 +65,18 @@ export async function GET(request) {
   }
   records.sort((a, b) => String(a.at).localeCompare(String(b.at)))
 
+  // How many signups each referral code brought in.
+  const counts = {}
+  for (const r of records) if (r.referred_by) counts[r.referred_by] = (counts[r.referred_by] || 0) + 1
+
   const rows = [COLUMNS.join(',')]
-  for (const r of records) rows.push([r.email, r.list, r.at, r.country, r.page].map(cell).join(','))
+  for (const r of records) {
+    rows.push([
+      r.email, r.list, r.at, r.country, r.page,
+      r.wallet, r.x, r.followed_x ? 'clicked' : '', r.ref, r.referred_by,
+      r.ref ? counts[r.ref] || 0 : '',
+    ].map(cell).join(','))
+  }
 
   const day = new Date().toISOString().slice(0, 10)
   const name = `quantum-agent-signups${only ? `-${only}` : ''}-${day}.csv`
