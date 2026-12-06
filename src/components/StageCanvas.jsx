@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import watchOnScreen from '../useOnScreen.js'
 
 const REDUCE = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -10,7 +11,7 @@ export default function StageCanvas({ stage }) {
 
   useEffect(() => {
     const cv = ref.current, cx = cv.getContext('2d')
-    let W = 0, H = 0, raf = 0
+    let W = 0, H = 0, raf = 0, on = true
     const mix = [1, 0, 0]
     const parts = Array.from({ length: 90 }, (_, i) => ({ path: i % 7, p: (i * 0.137) % 1, sp: 0.0025 + ((i * 13) % 10) / 4000 }))
 
@@ -134,14 +135,15 @@ export default function StageCanvas({ stage }) {
       for (let i = 0; i < 3; i++) mix[i] += ((i === stageRef.current ? 1 : 0) - mix[i]) * (REDUCE ? 1 : 0.16)
       cx.clearRect(0, 0, W, H)
       fns.forEach((f, i) => { if (mix[i] > 0.01) f(REDUCE ? 4 : t, mix[i]) })
-      raf = requestAnimationFrame(frame)
+      if (on && !document.hidden) raf = requestAnimationFrame(frame)
     }
     const ro = new ResizeObserver(size)
     ro.observe(cv)
     size(); raf = requestAnimationFrame(frame)
-    const onVis = () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(frame) }
+    const onVis = () => { cancelAnimationFrame(raf); if (on && !document.hidden) raf = requestAnimationFrame(frame) }
+    const unwatch = watchOnScreen(cv, v => { on = v; onVis() })
     document.addEventListener('visibilitychange', onVis)
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', onVis) }
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); unwatch(); document.removeEventListener('visibilitychange', onVis) }
   }, [])
 
   return <canvas ref={ref} className="stagecv" aria-hidden="true" />

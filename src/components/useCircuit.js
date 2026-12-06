@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import watchOnScreen from '../useOnScreen.js'
 
 const N = 6
 const GATES = ['H', 'Plan', 'Tool', 'Check', 'Vote']
@@ -12,7 +13,7 @@ export default function useCircuit(ref) {
     const cx = cv.getContext('2d')
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     const t0 = performance.now()
-    let W = 0, H = 0, raf = 0
+    let W = 0, H = 0, raf = 0, on = true
 
     // roundRect is missing in older Safari/Firefox, so fall back to arcTo
     const rr = (x, y, w, h, r) => {
@@ -105,7 +106,7 @@ export default function useCircuit(ref) {
         cx.fillStyle = '#e8f1ff'; cx.font = '500 12px "JetBrains Mono",monospace'
         cx.fillText('|answer⟩', ccx, mT + 22)
       }
-      if (!reduce) raf = requestAnimationFrame(frame)
+      if (!reduce && on && !document.hidden) raf = requestAnimationFrame(frame)
     }
 
     function size() {
@@ -119,7 +120,9 @@ export default function useCircuit(ref) {
     const ro = new ResizeObserver(size)
     ro.observe(cv)
     size()
-    if (!reduce) raf = requestAnimationFrame(frame)
-    return () => { ro.disconnect(); cancelAnimationFrame(raf) }
+    const kick = () => { cancelAnimationFrame(raf); if (!reduce && on && !document.hidden) raf = requestAnimationFrame(frame) }
+    const unwatch = watchOnScreen(cv, v => { on = v; kick() })
+    document.addEventListener('visibilitychange', kick)
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); unwatch(); document.removeEventListener('visibilitychange', kick) }
   }, [ref])
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Split from './Split.jsx'
+import watchOnScreen from '../useOnScreen.js'
 
 const REDUCE = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const S2 = Math.SQRT1_2
@@ -41,7 +42,7 @@ export default function BlochLab() {
 
   useEffect(() => {
     const cv = cvs.current, cx = cv.getContext('2d'), s = st.current
-    let W = 0, H = 0, raf = 0, lastPush = 0
+    let W = 0, H = 0, raf = 0, lastPush = 0, on = true
     const parts = Array.from({ length: 140 }, (_, i) => ({ a: (i * 2.399) % 6.283, r: 0.04 + ((i * 37) % 100) / 900, z: ((i * 53) % 100) / 100 - 0.5, sp: 0.4 + ((i * 17) % 10) / 10 }))
 
     function size() {
@@ -118,13 +119,15 @@ export default function BlochLab() {
       cx.fillStyle = '#ff2e7e'; cx.beginPath(); cx.arc(tx, ty, td < 0 ? 7 : 5, 0, 7); cx.fill()
       cx.shadowBlur = 0
       cx.fillStyle = '#e8f1ff'; cx.beginPath(); cx.arc(cx0, cy0, 3, 0, 7); cx.fill()
-      if (!REDUCE || s.anim) raf = requestAnimationFrame(frame)
+      if ((!REDUCE || s.anim) && on && !document.hidden) raf = requestAnimationFrame(frame)
     }
     function lerpSphere(a, b, e) {
       const v = a.map((c, i) => c + (b[i] - c) * e), n = Math.hypot(...v) || 1
       return v.map(c => c / n)
     }
-    s.kick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame) }
+    s.kick = () => { cancelAnimationFrame(raf); if (on && !document.hidden) raf = requestAnimationFrame(frame) }
+    const unwatch = watchOnScreen(cv, v => { on = v; s.kick() })
+    document.addEventListener('visibilitychange', s.kick)
 
     const down = e => { s.drag = { x: e.clientX, y: e.clientY, yaw: s.yaw, pitch: s.pitch }; s.idle = 0; cv.setPointerCapture(e.pointerId) }
     const move = e => {
@@ -139,7 +142,7 @@ export default function BlochLab() {
     const ro = new ResizeObserver(() => { size(); s.kick() })
     ro.observe(cv)
     size(); raf = requestAnimationFrame(frame)
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up) }
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); unwatch(); document.removeEventListener('visibilitychange', s.kick); cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up) }
   }, [])
 
   const s = st.current

@@ -14,14 +14,14 @@ export default function Background() {
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 
     function size() {
-      const dpr = Math.min(devicePixelRatio || 1, 2)
+      const dpr = Math.min(devicePixelRatio || 1, 1.5)
       W = innerWidth; H = innerHeight
       cv.width = W * dpr; cv.height = H * dpr
       cx.setTransform(dpr, 0, 0, dpr, 0, 0)
       // Mobile URL bars change the height on scroll: only re-seed when the width really changes.
       if (Math.abs(W - lastW) < 40 && pts.length) { if (reduce) draw(0); return }
       lastW = W
-      const n = Math.round(Math.min(110, (W * H) / 14000))
+      const n = Math.round(Math.min(80, (W * H) / 18000))
       pts = Array.from({ length: n }, () => ({
         x: rnd() * W, y: rnd() * H,
         vx: (rnd() - 0.5) * 0.25, vy: (rnd() - 0.5) * 0.25,
@@ -43,22 +43,25 @@ export default function Background() {
           if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20
         }
       }
+      // Lines are grouped into 4 opacity buckets so each frame needs 5 strokes, not hundreds.
       cx.lineWidth = 1
+      const link2 = link * link
+      const buckets = [new Path2D(), new Path2D(), new Path2D(), new Path2D()]
+      const near = new Path2D()
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i]
         for (let j = i + 1; j < pts.length; j++) {
-          const b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy)
-          if (d < link) {
-            cx.strokeStyle = `rgba(110,170,255,${(1 - d / link) * 0.22})`
-            cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke()
+          const b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy
+          if (d2 < link2) {
+            const q = Math.min(3, Math.floor((1 - Math.sqrt(d2) / link) * 4))
+            buckets[q].moveTo(a.x, a.y); buckets[q].lineTo(b.x, b.y)
           }
         }
-        const md = Math.hypot(mouse.x - a.x, mouse.y - a.y)
-        if (md < 180) {
-          cx.strokeStyle = `rgba(77,243,255,${(1 - md / 180) * 0.45})`
-          cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(mouse.x, mouse.y); cx.stroke()
-        }
+        const mx = mouse.x - a.x, my = mouse.y - a.y
+        if (mx * mx + my * my < 32400) { near.moveTo(a.x, a.y); near.lineTo(mouse.x, mouse.y) }
       }
+      buckets.forEach((path, q) => { cx.strokeStyle = `rgba(110,170,255,${((q + 0.5) / 4) * 0.22})`; cx.stroke(path) })
+      cx.strokeStyle = 'rgba(77,243,255,.22)'; cx.stroke(near)
       for (const p of pts) {
         const tw = 0.6 + 0.4 * Math.sin(t / 900 + p.ph)
         cx.fillStyle = p.hot ? `rgba(255,46,126,${tw})` : `rgba(160,220,255,${0.5 + tw * 0.4})`
