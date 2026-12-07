@@ -21,7 +21,7 @@ const SECTIONS = [
       <li>your XP, your Quantum Credit balance, how many people you invited, and the days you checked in.</li>
     </ul>
     <p>A wallet address is public on the blockchain, and anyone can look up its history. We never ask for a private key or seed phrase, and never ask you to sign a message or send a transaction. Anyone asking for those is not us.</p>
-    <p>We do not ask for your name, phone number or payment details, and we do not store your IP address with your signup.</p>
+    <p>We do not ask for your name, phone number or payment details, and we do not store your IP address with your signup. To stop automated mass signups, we count signups per network using a one-way scrambled (hashed) form of the IP address, kept apart from your signup and deleted after about two days.</p>
   </>],
   ['why', 'How we use it', <>
     <p>We use your email address only to contact you about Quantum Agent: to tell you when your early access spot opens, when the Quantum Card launches, and about closely related product news. Every email will tell you how to stop receiving them.</p>
