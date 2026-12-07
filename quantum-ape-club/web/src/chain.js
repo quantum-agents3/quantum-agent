@@ -30,7 +30,7 @@ export const chain = defineChain({
 
 export const explorer = cfg.explorer
 /** Project account on X. */
-export const xUrl = 'https://x.com/hiroku1122'
+export const xUrl = 'https://x.com/ottosuwen'
 /** Collection page on OpenSea (mainnet only). */
 export const opensea = CHAIN_ID === 4663 ? 'https://opensea.io/collection/quantum-ape-club-240342716' : null
 export const addresses = deployments[CHAIN_ID] || null

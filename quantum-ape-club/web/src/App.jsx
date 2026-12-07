@@ -118,7 +118,7 @@ export default function App() {
         <footer className="foot">
           <span>© {new Date().getFullYear()} Quantum Ape Club</span>
           <span className="foot-r">
-            <a className="x-foot" href={xUrl} target="_blank" rel="noreferrer"><XLogo size={12} /> @hiroku1122</a>
+            <a className="x-foot" href={xUrl} target="_blank" rel="noreferrer"><XLogo size={12} /> @ottosuwen</a>
             {opensea && <a href={opensea} target="_blank" rel="noreferrer">OpenSea ↗</a>}
             <span>1997 apes · Robinhood Chain · Not financial advice</span>
           </span>
