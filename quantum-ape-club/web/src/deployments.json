@@ -1,4 +1,10 @@
 {
+  "4663": {
+    "chainId": 4663,
+    "nft": "0x4A4aAec54141Bd24f0ACb6c2cb068846c252fFd6",
+    "staking": "0xF1A15f7dc1C804C114A1F79CFC7F685cb0AEb010",
+    "token": "0x2e1AfA57c3fa7fcc9De83D1958c3c3951BFfb118"
+  },
   "46630": {
     "chainId": 46630,
     "nft": "0x5384171e2470beFE2478F35444897b17b1584B60",

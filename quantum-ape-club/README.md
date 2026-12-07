@@ -106,8 +106,19 @@ mode: everything renders, mint/stake buttons are disabled.
 
 Live at https://quantum-ape-club.vercel.app (Vercel project `quantum-ape-club`, root
 `quantum-ape-club/web`, production branch `claude/gifted-mayer-krns4i`). Every push to that
-branch redeploys. The site is built with `VITE_CHAIN_ID=46630` (testnet), set in the Vercel
-project's environment variables: change it to `4663` and redeploy for mainnet.
+branch redeploys. The site is built with `VITE_CHAIN_ID=4663` (mainnet), set in the Vercel
+project's environment variables; set it to `46630` for the testnet contracts.
+
+### Deployed contracts
+
+| | Mainnet (4663) | Testnet (46630) |
+|---|---|---|
+| QuantumApeClub | `0x4A4aAec54141Bd24f0ACb6c2cb068846c252fFd6` | `0x5384171e2470beFE2478F35444897b17b1584B60` |
+| ApeStaking | `0xF1A15f7dc1C804C114A1F79CFC7F685cb0AEb010` | `0x23A20fcecC3F79b206B10e06462fb422A1A9afCa` |
+| QapeToken | `0x2e1AfA57c3fa7fcc9De83D1958c3c3951BFfb118` | `0x5F0C89087B5D902277Ac15b68B8D506E7115043C` |
+
+Mainnet: mint closed at deploy, fixed fallback price (no Chainlink feed set), staking
+stream runs 2026-12-07 to 2027-12-07.
 
 ## Before mainnet: read this
 
