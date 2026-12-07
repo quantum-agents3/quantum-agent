@@ -16,7 +16,7 @@ export async function GET(request) {
       const i = board.findIndex(e => e.ref === ref)
       if (i >= 0) {
         const e = board[i]
-        body.me = stats({ x: e.x, t: 4, inv: e.inv, ci: e.ci, streak: e.streak, last: e.last }, i + 1)
+        body.me = stats({ x: e.x, t: 4, inv: e.inv, sb: e.sb, ci: e.ci, streak: e.streak, last: e.last }, i + 1)
       }
     }
     return Response.json(body, {

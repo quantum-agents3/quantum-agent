@@ -5,7 +5,7 @@ import {
   EMAIL_OK, WALLET_OK, X_OK, cleanX, readReferrer, loadPass, savePass, clearPass,
   refLink, shareTexts, postUrl, drawPass,
 } from '../referral.js'
-import { CREDIT, POINTS, checkIn, fetchBoard, untilReset, usd, xpChanged } from '../xp.js'
+import { CREDIT, POINTS, STREAK_DAYS, checkIn, fetchBoard, untilReset, usd, xpChanged } from '../xp.js'
 import './join.css'
 
 const FOLLOW_URL = X_HANDLE ? `https://x.com/intent/follow?screen_name=${encodeURIComponent(X_HANDLE)}` : 'https://x.com'
@@ -222,7 +222,10 @@ function XpPanel({ pass, onEdit }) {
     const r = await checkIn(pass)
     if (r.ok) {
       setMe(r.me)
-      setState({ busy: false, msg: r.already ? 'Already checked in today.' : `+${r.gained} XP. See you tomorrow!`, err: false })
+      const msg = r.already ? 'Already checked in today.'
+        : r.bonus ? `+${r.gained} XP and +${usd(r.bonus)} Quantum Credit for a ${STREAK_DAYS}-day streak!`
+          : `+${r.gained} XP. See you tomorrow!`
+      setState({ busy: false, msg, err: false })
       xpChanged()
     } else setState({ busy: false, msg: r.error, err: true })
   }
@@ -237,6 +240,7 @@ function XpPanel({ pass, onEdit }) {
         <div className="jstat"><span className="k">Invites</span><b>{me ? me.invites : '…'}</b></div>
         <div className="jstat"><span className="k">Streak</span><b>{me ? me.streak : '…'}</b>{me && <small>day{me.streak === 1 ? '' : 's'} in a row</small>}</div>
       </div>
+      {me && <StreakMeter streak={me.streak} checked={checked} />}
       {pass.key ? (
         <button type="button" className={`btn ${checked ? 'jdone' : 'glow'} jcheck`} onClick={doCheckIn} disabled={state.busy || checked || !me}>
           {state.busy ? 'Checking in…' : checked ? <>Checked in ✓ <span className="soft">· next in {untilReset()}</span></> : <>Daily check-in <span className="jplus">+{POINTS.checkin} XP</span></>}
@@ -246,6 +250,26 @@ function XpPanel({ pass, onEdit }) {
       )}
       <p className={`ok${state.err ? ' bad' : ''}`} aria-live="polite">{state.msg}</p>
       <a className="jboard" href="#leaderboard">See the leaderboard →</a>
+    </div>
+  )
+}
+
+// Seven dots for the current week of the streak, and how far the next $10 bonus is.
+function StreakMeter({ streak, checked }) {
+  const inWeek = streak % STREAK_DAYS
+  const filled = streak > 0 && inWeek === 0 ? STREAK_DAYS : inWeek
+  const left = STREAK_DAYS - filled
+  const note = filled === STREAK_DAYS && checked
+    ? `${STREAK_DAYS}-day bonus earned. A new week starts tomorrow.`
+    : `${left} more day${left === 1 ? '' : 's'} in a row for +${usd(CREDIT.streak)} credit`
+  return (
+    <div className="jstreak">
+      <div className="jdots" role="img" aria-label={`${filled} of ${STREAK_DAYS} days in this streak`}>
+        {Array.from({ length: STREAK_DAYS }, (_, i) => (
+          <i key={i} className={i < filled ? 'on' : ''}>{i === STREAK_DAYS - 1 ? usd(CREDIT.streak) : i + 1}</i>
+        ))}
+      </div>
+      <p>{note}</p>
     </div>
   )
 }

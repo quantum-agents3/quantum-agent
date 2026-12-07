@@ -25,14 +25,14 @@ const SECTIONS = [
     </ul>
   </>],
   ['credit', 'Quantum Credit', <>
-    <p>Early access members also earn Quantum Credit: US$1 for each of the four early access tasks and US$5 for each person who joins with their invite link and finishes the tasks. Daily check-ins earn XP only.</p>
+    <p>Early access members also earn Quantum Credit: US$1 for each of the four early access tasks and US$5 for each person who joins with their invite link and finishes the tasks, and US$10 each time they check in 7 days in a row (on days 7, 14, 21 and so on of an unbroken streak). Days are counted in UTC, and missing a day restarts the streak.</p>
     <ul>
       <li><b>Usage credit only.</b> Quantum Credit can only be used to pay for Quantum Agent usage on your own account once paid plans launch. It is applied to the account that uses the email address you signed up with.</li>
       <li><b>Not money.</b> It has no cash value and cannot be withdrawn, exchanged for money or crypto, sold, transferred or combined with another person's credit. It is not a token, currency, deposit or security, and no interest is paid on it.</li>
       <li><b>Provisional until launch.</b> The balance shown before launch is an estimate. We confirm it when paid plans start, after removing credit from signups or invites that break these terms.</li>
       <li><b>Expiry.</b> Unused credit expires 12 months after the date paid plans launch, unless we tell you a later date.</li>
       <li><b>Fraud.</b> Invites only earn credit for real, separate people. We may cancel credit earned through fake, automated or duplicate signups, self-referrals or spam, and may close the account involved.</li>
-      <li><b>Changes.</b> We may change how much credit is earned, set a limit per person, or end the programme. Credit already confirmed will not be reduced except for breaking these terms.</li>
+      <li><b>Changes.</b> There is currently no limit on how much credit one person can earn. We may change how much credit is earned, add a limit, or end the programme. Credit already confirmed will not be reduced except for breaking these terms.</li>
     </ul>
   </>],
   ['use', 'Acceptable use', <>

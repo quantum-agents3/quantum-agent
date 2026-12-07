@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { loadPass } from '../referral.js'
-import { CREDIT, POINTS, fetchBoard, usd } from '../xp.js'
+import { CREDIT, POINTS, STREAK_DAYS, fetchBoard, usd } from '../xp.js'
 
 const EARN = [
   ['Each early access task', POINTS.task, CREDIT.task, 'four tasks, once'],
   ['Each friend you invite', POINTS.invite, CREDIT.invite, 'when they finish the tasks'],
   ['Daily check-in', POINTS.checkin, 0, 'once a day, resets 00:00 UTC'],
+  [`${STREAK_DAYS}-day check-in streak`, `${STREAK_DAYS}d`, CREDIT.streak, `every ${STREAK_DAYS} days in a row`],
 ]
 
 export default function Leaderboard() {
@@ -39,7 +40,7 @@ export default function Leaderboard() {
             <span className="tag">// leaderboard</span>
             <h2>Climb the <span className="grad">swarm.</span></h2>
           </div>
-          <p className="soft">Earn XP and Quantum Credit by finishing the early access tasks and inviting friends, and XP for checking in every day. The leaderboard updates within a minute.</p>
+          <p className="soft">Earn XP and Quantum Credit by finishing the early access tasks, inviting friends and checking in every day. Keep a 7-day streak for a credit bonus. The leaderboard updates within a minute.</p>
         </div>
 
         <div className="lb" data-r>
@@ -47,7 +48,7 @@ export default function Leaderboard() {
             <span className="k">How to earn XP and credit</span>
             {EARN.map(([what, pts, credit, note]) => (
               <div key={what} className="lbrule">
-                <b className="grad">+{pts}</b>
+                <b className="grad">{typeof pts === 'number' ? `+${pts}` : pts}</b>
                 <div><span>{what}</span><small>{note}</small></div>
                 <em className={credit ? '' : 'none'}>{credit ? `+${usd(credit)}` : 'XP only'}</em>
               </div>

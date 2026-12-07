@@ -118,3 +118,15 @@ html.lite .jcard .jtilt::after{animation:none;opacity:0}
 /* Nav: keep the links on one line as the list grows */
 @media(max-width:1240px){.links{flex-wrap:nowrap}.links a{padding:10px 10px;font-size:13.5px;white-space:nowrap}}
 @media(max-width:1080px){.links{display:none}nav .btn{margin-left:auto}}
+
+/* ---------- Streak meter ---------- */
+.jstreak{display:grid;gap:8px;justify-items:center}
+.jdots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;width:100%}
+.jdots i{display:grid;place-items:center;height:34px;border-radius:10px;border:1px solid var(--line);font:600 12px var(--mono);font-style:normal;color:var(--dim);background:rgba(255,255,255,.02);transition:background .3s,color .3s}
+.jdots i.on{background:linear-gradient(135deg,rgba(77,243,255,.9),rgba(138,107,255,.9));color:#04050b;border-color:transparent;box-shadow:0 0 14px rgba(77,243,255,.3)}
+.jdots i:last-child{border-color:rgba(125,255,176,.4);color:#7dffb0}
+.jdots i:last-child.on{background:linear-gradient(135deg,#7dffb0,#3ad08a);color:#04150b;box-shadow:0 0 18px rgba(125,255,176,.45)}
+.jstreak p{margin:0;font-size:13px;color:var(--soft)}
+[data-theme=light] .jdots i{background:#fff}
+[data-theme=light] .jdots i:last-child{color:#0a8a4a}
+@media(max-width:420px){.jdots{gap:5px}.jdots i{height:30px;font-size:10px}}

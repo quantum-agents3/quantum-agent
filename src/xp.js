@@ -1,7 +1,8 @@
 // Client side of the XP programme: points, check-in and leaderboard calls.
 export const POINTS = { task: 10, invite: 100, checkin: 20 }
 // Quantum Credit in US dollars, per task and per successful invite.
-export const CREDIT = { task: 1, invite: 5 }
+export const CREDIT = { task: 1, invite: 5, streak: 10 }
+export const STREAK_DAYS = 7
 export const usd = n => `$${Number(n || 0).toLocaleString('en-US')}`
 
 export async function fetchBoard(ref, limit = 25) {

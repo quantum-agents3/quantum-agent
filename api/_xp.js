@@ -7,12 +7,14 @@ import { get, list, put, BlobPreconditionFailedError } from '@vercel/blob'
 
 export const XP = { task: 10, invite: 100, checkin: 20 }
 // Quantum Credit in US dollars: promotional usage credit, not cash.
-export const CREDIT = { task: 1, invite: 5 }
+export const CREDIT = { task: 1, invite: 5, streak: 10 }
+// A streak bonus is paid each time the check-in streak reaches a multiple of this.
+export const STREAK_DAYS = 7
 export const TASKS = 4
 const PATH = 'xp/state.json'
 
 export const xpOf = u => u.t * XP.task + u.inv * XP.invite + u.ci * XP.checkin
-export const creditOf = u => u.t * CREDIT.task + u.inv * CREDIT.invite
+export const creditOf = u => u.t * CREDIT.task + u.inv * CREDIT.invite + (u.sb || 0) * CREDIT.streak
 export const today = () => new Date().toISOString().slice(0, 10)
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10)
 
@@ -111,20 +113,24 @@ export function checkIn(state, ref) {
   u.streak = u.last === yesterday() ? u.streak + 1 : 1
   u.last = d
   u.ci++
-  return { result: { already: false, user: u } }
+  const bonus = u.streak % STREAK_DAYS === 0
+  if (bonus) u.sb = (u.sb || 0) + 1
+  return { result: { already: false, bonus, user: u } }
 }
 
 // Public view: ranked by XP, earlier signups first on a tie. Duplicates are hidden.
 export function ranked(state) {
   return Object.entries(state.users)
     .filter(([, u]) => !u.dup)
-    .map(([ref, u]) => ({ ref, x: u.x, xp: xpOf(u), credit: creditOf(u), inv: u.inv, ci: u.ci, streak: u.streak, last: u.last, at: u.at }))
+    .map(([ref, u]) => ({ ref, x: u.x, xp: xpOf(u), credit: creditOf(u), inv: u.inv, ci: u.ci, sb: u.sb || 0, streak: u.streak, last: u.last, at: u.at }))
     .sort((a, b) => b.xp - a.xp || String(a.at).localeCompare(String(b.at)))
 }
 
 export function stats(u, rank) {
   return {
-    x: u.x, xp: xpOf(u), credit: creditOf(u), tasks: u.t, invites: u.inv, checkins: u.ci, streak: u.streak,
+    x: u.x, xp: xpOf(u), credit: creditOf(u), tasks: u.t, invites: u.inv, checkins: u.ci, streakBonuses: u.sb || 0,
+    // A streak only counts while the last check-in was today or yesterday.
+    streak: u.last === today() || u.last === yesterday() ? u.streak : 0,
     checkedInToday: u.last === today(), rank: rank || null,
   }
 }

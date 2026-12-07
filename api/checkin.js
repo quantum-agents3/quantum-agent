@@ -1,4 +1,4 @@
-import { checkIn, keyOk, mutate, ranked, readState, stats, XP } from './_xp.js'
+import { checkIn, CREDIT, keyOk, mutate, ranked, readState, stats, XP } from './_xp.js'
 
 const REF = /^[a-hjkmnp-z2-9]{8}$/
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
@@ -19,7 +19,7 @@ export async function POST(request) {
     if (r.error) return json(404, { ok: false, error: 'We could not find your pass. Fill in the early access tasks again.' })
     const board = ranked(await readState())
     const rank = board.findIndex(e => e.ref === ref) + 1
-    return json(200, { ok: true, already: r.already, gained: r.already ? 0 : XP.checkin, me: stats(r.user, rank) })
+    return json(200, { ok: true, already: r.already, gained: r.already ? 0 : XP.checkin, bonus: r.bonus ? CREDIT.streak : 0, me: stats(r.user, rank) })
   } catch (e) {
     console.error('checkin failed', e?.message)
     return json(502, { ok: false, error: 'Could not check in. Please try again.' })
