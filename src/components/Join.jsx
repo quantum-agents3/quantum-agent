@@ -8,16 +8,35 @@ import {
 import { CREDIT, POINTS, STREAK_DAYS, checkIn, fetchBoard, untilReset, usd, xpChanged } from '../xp.js'
 import './join.css'
 
+// Result of the "Confirm my email" link (?verified=...), read once and removed from the URL.
+function readVerified() {
+  try {
+    const u = new URL(location.href)
+    const v = u.searchParams.get('verified')
+    if (!v) return null
+    u.searchParams.delete('verified')
+    history.replaceState(null, '', u.pathname + u.search + u.hash)
+    return {
+      ok: ['Email confirmed. Your spot is locked in, and if a friend invited you, their invite now counts.', false],
+      already: ['Your email was already confirmed.', false],
+      invalid: ['That confirmation link is not valid. Open the latest email we sent you, or fill in the tasks again.', true],
+      error: ['We could not confirm your email just now. Please open the link again in a minute.', true],
+    }[v] || null
+  } catch { return null }
+}
+
 const FOLLOW_URL = X_HANDLE ? `https://x.com/intent/follow?screen_name=${encodeURIComponent(X_HANDLE)}` : 'https://x.com'
 
 export default function Join() {
   const [pass, setPass] = useState(loadPass)
+  const [verified] = useState(readVerified)
   return (
     <section className="band pt0" id="join">
       <div className="wrap">
         <div className="final glass" data-r>
           <div className="glowball" aria-hidden="true" />
           <span className="tag">// early access</span>
+          {verified && <p className={`jnotice${verified[1] ? ' bad' : ''}`} role="status">{verified[0]}</p>}
           {pass ? (
             <PassPanel pass={pass} onEdit={() => { clearPass(); setPass(null) }} />
           ) : (
@@ -54,7 +73,7 @@ function Tasks({ onDone }) {
     if (missing) { setState({ busy: false, msg: missing[1], err: true }); return }
     setState({ busy: true, msg: '', err: false })
     const r = await signup(e.currentTarget, 'early-access', { wallet: f.wallet.trim(), x: cleanX(f.x), followed: true, ref: referrer })
-    if (r.ok && r.ref) { onDone({ ref: r.ref, key: r.key, x: r.x || cleanX(f.x), wallet: f.wallet.trim().toLowerCase() }); xpChanged() }
+    if (r.ok && r.ref) { onDone({ ref: r.ref, key: r.key, x: r.x || cleanX(f.x), wallet: f.wallet.trim().toLowerCase(), emailed: r.emailed }); xpChanged() }
     else if (r.ok) setState({ busy: false, msg: "You're on the list.", err: false })
     else setState({ busy: false, msg: r.error, err: true })
   }
@@ -205,12 +224,13 @@ function PassPanel({ pass, onEdit }) {
 function XpPanel({ pass, onEdit }) {
   const [me, setMe] = useState(null)
   const [total, setTotal] = useState(0)
+  const [verifyOn, setVerifyOn] = useState(false)
   const [state, setState] = useState({ busy: false, msg: '', err: false })
   const [, tick] = useState(0)
 
   useEffect(() => {
     let live = true
-    const load = () => fetchBoard(pass.ref, 1).then(d => { if (live && d.ok) { setMe(d.me || null); setTotal(d.total) } })
+    const load = () => fetchBoard(pass.ref, 1).then(d => { if (live && d.ok) { setMe(d.me || null); setTotal(d.total); setVerifyOn(Boolean(d.verifyOn)) } })
     load()
     window.addEventListener('qa-xp', load)
     const t = setInterval(() => tick(n => n + 1), 60000)
@@ -233,11 +253,19 @@ function XpPanel({ pass, onEdit }) {
   const checked = me?.checkedInToday
   return (
     <div className="jxpbox">
+      {verifyOn && me && !me.verified && (
+        <p className="jverify">
+          <b>Confirm your email.</b> {pass.emailed === false ? 'We could not send the email just now. Fill in the tasks again to resend it.' : 'We sent you a link. Open it to lock in your spot.'}
+        </p>
+      )}
+      {verifyOn && me?.pendingInvites > 0 && (
+        <p className="jhint jpend">{me.pendingInvites} invite{me.pendingInvites === 1 ? ' is' : 's are'} waiting for your friend{me.pendingInvites === 1 ? '' : 's'} to confirm their email. Each one adds {POINTS.invite} XP and {usd(CREDIT.invite)} once confirmed.</p>
+      )}
       <div className="jstats">
         <div className="jstat big"><span className="k">Your XP</span><b className="grad">{me ? me.xp.toLocaleString() : '…'}</b></div>
         <div className="jstat big credit"><span className="k">Quantum Credit</span><b>{me ? usd(me.credit) : '…'}</b><small><a href="./terms#credit">usage credit, not cash</a></small></div>
         <div className="jstat"><span className="k">Rank</span><b>{me?.rank ? `#${me.rank}` : '…'}</b>{total > 0 && <small>of {total}</small>}</div>
-        <div className="jstat"><span className="k">Invites</span><b>{me ? me.invites : '…'}</b></div>
+        <div className="jstat"><span className="k">Invites</span><b>{me ? me.invites : '…'}</b>{me?.pendingInvites > 0 && <small>+{me.pendingInvites} waiting</small>}</div>
         <div className="jstat"><span className="k">Streak</span><b>{me ? me.streak : '…'}</b>{me && <small>day{me.streak === 1 ? '' : 's'} in a row</small>}</div>
       </div>
       {me && <StreakMeter streak={me.streak} checked={checked} />}

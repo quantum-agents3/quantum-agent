@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { put } from '@vercel/blob'
-import { addSignup, CREDIT, keyFor, mutate, XP } from './_xp.js'
+import { addSignup, claimEmail, CREDIT, keyFor, mutate, XP } from './_xp.js'
+import { emailOn, sendWelcome, verifyToken } from './_email.js'
 
 // Waitlist signups. Each email is stored once per list as a private JSON blob,
 // named by a hash of the address so a repeat signup overwrites instead of duplicating.
@@ -92,12 +93,25 @@ export async function POST(request) {
   if (!extra.ref) return json(200, { ok: true })
 
   // Score the signup: XP for the tasks, and an invite for whoever referred them.
+  // When welcome emails are on, the invite waits until this person confirms their email.
+  const verifyOn = emailOn() && Boolean(process.env.XP_SECRET)
+  let send = false
   try {
-    await mutate(state => ({ result: addSignup(state, { ref: extra.ref, x: extra.x, wallet: extra.wallet, at: record.at, referredBy: extra.referred_by }) }))
+    send = await mutate(state => {
+      addSignup(state, { ref: extra.ref, x: extra.x, wallet: extra.wallet, at: record.at, referredBy: extra.referred_by, requireVerify: verifyOn })
+      return { result: verifyOn && claimEmail(state, extra.ref) }
+    })
   } catch (err) {
     console.error('xp update failed', err?.message)
   }
-  return json(200, { ok: true, ref: extra.ref, x: extra.x, key: keyFor(extra.ref), xp: XP.task * 4, credit: CREDIT.task * 4 })
+
+  let emailed = false
+  if (send) {
+    const site = (process.env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '')
+    const confirmUrl = `${site}/api/verify?r=${extra.ref}&t=${verifyToken(extra.ref)}`
+    emailed = (await sendWelcome(email, { x: extra.x, ref: extra.ref, site, confirmUrl, credit: CREDIT })).sent
+  }
+  return json(200, { ok: true, ref: extra.ref, x: extra.x, key: keyFor(extra.ref), xp: XP.task * 4, credit: CREDIT.task * 4, emailed, verifyOn })
 }
 
 export function GET() {

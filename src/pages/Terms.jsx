@@ -20,7 +20,7 @@ const SECTIONS = [
     <ul>
       <li>XP has no cash value. It is not a token, currency or security, cannot be bought, sold or transferred, and does not promise an airdrop, reward or payment. The only reward attached to the programme is Quantum Credit, described below.</li>
       <li>We may use XP to decide the order of early access invites, and may announce perks for top members. Any perk will come with its own rules.</li>
-      <li>Invites only count once per real person. Signups that reuse an X username or wallet, or that look automated or fake, earn no invite XP and may be removed with the XP they earned.</li>
+      <li>Invites only count once per real person. When we send confirmation emails, an invite counts only after the invited person confirms their email address. Signups that reuse an X username or wallet, or that look automated or fake, earn no invite XP and may be removed with the XP they earned.</li>
       <li>We may change the points, reset the leaderboard or end the programme at any time.</li>
     </ul>
   </>],

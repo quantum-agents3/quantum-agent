@@ -34,6 +34,7 @@ const GROUPS = [
     ['How does XP work?', 'You earn 10 XP for each of the four early access tasks, 100 XP for each friend who joins with your invite link and finishes the tasks, and 20 XP for checking in once a day (it resets at midnight UTC). The leaderboard on the home page ranks everyone by XP. XP has no cash value and is not a token.'],
     ['What is Quantum Credit?', 'Promotional credit you can spend on Quantum Agent usage once paid plans launch. You earn $1 for each of the four early access tasks, $5 for each friend who joins with your link and finishes the tasks, and $10 every time you check in 7 days in a row. It has no cash value, cannot be withdrawn or transferred, and expires 12 months after paid plans launch. See the Terms for the full rules.'],
     ['Why can I not check in on another device?', 'Check-ins use a key saved in the browser where you joined. On a new device, fill in the early access tasks again with the same email: your XP and invites stay the same, and check-ins work there too.'],
+    ['Why did my invite not count yet?', 'When confirmation emails are on, an invite counts once the person you invited finishes the tasks and clicks the confirm link in their welcome email. Until then it shows as waiting on your pass. Ask your friend to check their inbox and spam folder.'],
     ['How do I delete my data?', `Email ${CONTACT_EMAIL} from the address you signed up with and we will delete it within 30 days.`],
   ]],
 ]

@@ -45,6 +45,7 @@ const SECTIONS = [
   </>],
   ['others', 'Other services', <>
     <p>The site's fonts are loaded from Google Fonts, so your browser connects to Google when the page loads. Google receives your IP address as part of that request, under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's privacy policy</a>.</p>
+    <p>When you join early access, we may send you a welcome email with a link to confirm your address. These emails are sent through Resend, which processes your email address on our behalf under <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend's privacy policy</a>. We record whether you confirmed your address.</p>
     <p>The social links in the footer go to other websites. Their own privacy policies apply once you leave this site.</p>
   </>],
   ['keep', 'How long we keep it', <>

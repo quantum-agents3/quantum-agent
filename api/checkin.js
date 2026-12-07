@@ -19,7 +19,8 @@ export async function POST(request) {
     if (r.error) return json(404, { ok: false, error: 'We could not find your pass. Fill in the early access tasks again.' })
     const board = ranked(await readState())
     const rank = board.findIndex(e => e.ref === ref) + 1
-    return json(200, { ok: true, already: r.already, gained: r.already ? 0 : XP.checkin, bonus: r.bonus ? CREDIT.streak : 0, me: stats(r.user, rank) })
+    const pend = rank ? board[rank - 1].pend : 0
+    return json(200, { ok: true, already: r.already, gained: r.already ? 0 : XP.checkin, bonus: r.bonus ? CREDIT.streak : 0, me: stats({ ...r.user, pend }, rank) })
   } catch (e) {
     console.error('checkin failed', e?.message)
     return json(502, { ok: false, error: 'Could not check in. Please try again.' })

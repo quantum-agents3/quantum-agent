@@ -1,4 +1,5 @@
 import { CREDIT, ranked, readState, stats, XP } from './_xp.js'
+import { emailOn } from './_email.js'
 
 const REF = /^[a-hjkmnp-z2-9]{8}$/
 
@@ -11,12 +12,12 @@ export async function GET(request) {
   try {
     const board = ranked(await readState())
     const top = board.slice(0, limit).map((e, i) => ({ rank: i + 1, x: e.x, xp: e.xp, credit: e.credit, invites: e.inv }))
-    const body = { ok: true, points: XP, credit: CREDIT, total: board.length, top }
+    const body = { ok: true, points: XP, credit: CREDIT, verifyOn: emailOn() && Boolean(process.env.XP_SECRET), total: board.length, top }
     if (REF.test(ref)) {
       const i = board.findIndex(e => e.ref === ref)
       if (i >= 0) {
         const e = board[i]
-        body.me = stats({ x: e.x, t: 4, inv: e.inv, sb: e.sb, ci: e.ci, streak: e.streak, last: e.last }, i + 1)
+        body.me = stats({ x: e.x, t: 4, inv: e.inv, sb: e.sb, v: e.v, pend: e.pend, ci: e.ci, streak: e.streak, last: e.last }, i + 1)
       }
     }
     return Response.json(body, {
