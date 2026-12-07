@@ -519,3 +519,14 @@ p { margin: 0 0 10px; }
 .os-inline:hover { text-decoration: underline; }
 .foot-r { display: inline-flex; gap: 14px; flex-wrap: wrap; }
 .foot-r a { color: #2081E2; text-decoration: none; font-weight: 600; }
+
+/* X */
+.x-logo { flex: none; display: block; }
+.socials { display: flex; gap: 8px; }
+.socials .os-side { flex: 1; min-width: 0; }
+.x-side { flex: none; width: 46px; display: grid; place-items: center; border: var(--b); border-radius: 10px; background: var(--ink); color: var(--paper); transition: transform .1s, box-shadow .1s; }
+.x-side:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 #b9b9b5; }
+.foot-r .x-foot { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); }
+.socials .os-side { white-space: nowrap; }
+.socials .os-side .os-arrow { margin-left: auto; }
+.x-btn { text-decoration: none; }

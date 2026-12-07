@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
-import { CHAIN_ID, chain, client, deployed, ensureChain, errorText, explorer, opensea, walletClient } from './chain.js'
-import { Ape, OpenSeaLink, Toast, fmt, fmtEth, fmtToken, short } from './ui.jsx'
+import { CHAIN_ID, chain, client, deployed, ensureChain, errorText, explorer, opensea, walletClient, xUrl } from './chain.js'
+import { Ape, OpenSeaLink, Toast, XLogo, fmt, fmtEth, fmtToken, short } from './ui.jsx'
 import { Orbit, QNum } from './quantum.jsx'
 import { useChainData, useRoute, useWallet } from './useApp.js'
 import Overview from './pages/Overview.jsx'
@@ -72,7 +72,10 @@ export default function App() {
         </nav>
 
         <div className="side-foot">
-          <OpenSeaLink href={opensea} className="os-side">View on OpenSea</OpenSeaLink>
+          <div className="socials">
+            <OpenSeaLink href={opensea} className="os-side">OpenSea</OpenSeaLink>
+            <a className="x-side" href={xUrl} target="_blank" rel="noreferrer" aria-label="Quantum Ape Club on X" title="Follow on X"><XLogo size={18} /></a>
+          </div>
           <div className="netcard">
             <div className="row"><span>Network</span><b>{chain.name}</b></div>
             <div className="row"><span>Chain ID</span><b className="mono">{CHAIN_ID}</b></div>
@@ -115,6 +118,7 @@ export default function App() {
         <footer className="foot">
           <span>© {new Date().getFullYear()} Quantum Ape Club</span>
           <span className="foot-r">
+            <a className="x-foot" href={xUrl} target="_blank" rel="noreferrer"><XLogo size={12} /> @hiroku1122</a>
             {opensea && <a href={opensea} target="_blank" rel="noreferrer">OpenSea ↗</a>}
             <span>1997 apes · Robinhood Chain · Not financial advice</span>
           </span>
