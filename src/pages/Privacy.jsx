@@ -18,7 +18,7 @@ const SECTIONS = [
       <li>the public EVM wallet address you give us;</li>
       <li>your X username, and that you opened our X follow link (we cannot see whether you actually followed);</li>
       <li>your invite code, and the invite code of whoever referred you, if anyone;</li>
-      <li>your XP, how many people you invited, and the days you checked in.</li>
+      <li>your XP, your Quantum Credit balance, how many people you invited, and the days you checked in.</li>
     </ul>
     <p>A wallet address is public on the blockchain, and anyone can look up its history. We never ask for a private key or seed phrase, and never ask you to sign a message or send a transaction. Anyone asking for those is not us.</p>
     <p>We do not ask for your name, phone number or payment details, and we do not store your IP address with your signup.</p>
@@ -26,7 +26,7 @@ const SECTIONS = [
   ['why', 'How we use it', <>
     <p>We use your email address only to contact you about Quantum Agent: to tell you when your early access spot opens, when the Quantum Card launches, and about closely related product news. Every email will tell you how to stop receiving them.</p>
     <p>We use your wallet address, X username and invite codes to run early access: to count how many people each person invited, to decide the order of invites, and to recognise early supporters if we announce anything for them later. Your X username and invite code appear on the pass you choose to share; your wallet appears on it shortened.</p>
-    <p><b>Public leaderboard.</b> If you join early access, your X username, XP, rank and number of invites appear on the public leaderboard on this site. Your email and wallet never do. To be removed from the leaderboard, email us.</p>
+    <p><b>Public leaderboard.</b> If you join early access, your X username, XP, Quantum Credit balance, rank and number of invites appear on the public leaderboard on this site. Your email and wallet never do. To be removed from the leaderboard, email us.</p>
     <p>We do not sell, rent or trade your information, and we do not use it for advertising.</p>
   </>],
   ['where', 'Where it is stored', <>

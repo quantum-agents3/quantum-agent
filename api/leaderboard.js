@@ -1,4 +1,4 @@
-import { ranked, readState, stats, XP } from './_xp.js'
+import { CREDIT, ranked, readState, stats, XP } from './_xp.js'
 
 const REF = /^[a-hjkmnp-z2-9]{8}$/
 
@@ -10,8 +10,8 @@ export async function GET(request) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return Response.json({ ok: false, error: 'Leaderboard is not open yet.' }, { status: 503 })
   try {
     const board = ranked(await readState())
-    const top = board.slice(0, limit).map((e, i) => ({ rank: i + 1, x: e.x, xp: e.xp, invites: e.inv }))
-    const body = { ok: true, points: XP, total: board.length, top }
+    const top = board.slice(0, limit).map((e, i) => ({ rank: i + 1, x: e.x, xp: e.xp, credit: e.credit, invites: e.inv }))
+    const body = { ok: true, points: XP, credit: CREDIT, total: board.length, top }
     if (REF.test(ref)) {
       const i = board.findIndex(e => e.ref === ref)
       if (i >= 0) {

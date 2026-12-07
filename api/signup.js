@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { put } from '@vercel/blob'
-import { addSignup, keyFor, mutate, XP } from './_xp.js'
+import { addSignup, CREDIT, keyFor, mutate, XP } from './_xp.js'
 
 // Waitlist signups. Each email is stored once per list as a private JSON blob,
 // named by a hash of the address so a repeat signup overwrites instead of duplicating.
@@ -97,7 +97,7 @@ export async function POST(request) {
   } catch (err) {
     console.error('xp update failed', err?.message)
   }
-  return json(200, { ok: true, ref: extra.ref, x: extra.x, key: keyFor(extra.ref), xp: XP.task * 4 })
+  return json(200, { ok: true, ref: extra.ref, x: extra.x, key: keyFor(extra.ref), xp: XP.task * 4, credit: CREDIT.task * 4 })
 }
 
 export function GET() {

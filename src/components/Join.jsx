@@ -5,7 +5,7 @@ import {
   EMAIL_OK, WALLET_OK, X_OK, cleanX, readReferrer, loadPass, savePass, clearPass,
   refLink, shareTexts, postUrl, drawPass,
 } from '../referral.js'
-import { POINTS, checkIn, fetchBoard, untilReset, xpChanged } from '../xp.js'
+import { CREDIT, POINTS, checkIn, fetchBoard, untilReset, usd, xpChanged } from '../xp.js'
 import './join.css'
 
 const FOLLOW_URL = X_HANDLE ? `https://x.com/intent/follow?screen_name=${encodeURIComponent(X_HANDLE)}` : 'https://x.com'
@@ -23,7 +23,7 @@ export default function Join() {
           ) : (
             <>
               <h2>Stop betting on a <span className="grad">single</span> chain of thought.</h2>
-              <p className="soft mt16">Finish four quick tasks to join early access and earn XP. You'll get your own invite link and a pass to share.</p>
+              <p className="soft mt16">Finish four quick tasks to join early access. Each task earns {POINTS.task} XP and {usd(CREDIT.task)} in Quantum Credit, and you'll get your own invite link and a pass to share.</p>
               <Tasks onDone={p => { savePass(p); setPass(p) }} />
             </>
           )}
@@ -103,7 +103,7 @@ function Task({ n, done, label, htmlFor, children }) {
     <div className={`jtask${done ? ' done' : ''}`}>
       <span className="jnum" aria-hidden="true">{done ? '✓' : n}</span>
       <div className="jbody">
-        <Label className="jlabel" {...(htmlFor ? { htmlFor } : {})}>{label}{done && <span className="sr"> (done)</span>}<span className="jxp">+{POINTS.task} XP</span></Label>
+        <Label className="jlabel" {...(htmlFor ? { htmlFor } : {})}>{label}{done && <span className="sr"> (done)</span>}<span className="jxp">+{POINTS.task} XP · {usd(CREDIT.task)}</span></Label>
         {children}
       </div>
     </div>
@@ -162,7 +162,7 @@ function PassPanel({ pass, onEdit }) {
   return (
     <div className="jpass">
       <h2>You're in, <span className="grad">@{pass.x}</span>.</h2>
-      <p className="soft mt16">Check in every day and share your pass. Each friend who joins with your link earns you {POINTS.invite} XP.</p>
+      <p className="soft mt16">Check in every day and share your pass. Each friend who joins with your link and finishes the tasks earns you {POINTS.invite} XP and {usd(CREDIT.invite)} in Quantum Credit.</p>
 
       <XpPanel pass={pass} onEdit={onEdit} />
 
@@ -232,9 +232,10 @@ function XpPanel({ pass, onEdit }) {
     <div className="jxpbox">
       <div className="jstats">
         <div className="jstat big"><span className="k">Your XP</span><b className="grad">{me ? me.xp.toLocaleString() : '…'}</b></div>
+        <div className="jstat big credit"><span className="k">Quantum Credit</span><b>{me ? usd(me.credit) : '…'}</b><small><a href="./terms#credit">usage credit, not cash</a></small></div>
         <div className="jstat"><span className="k">Rank</span><b>{me?.rank ? `#${me.rank}` : '…'}</b>{total > 0 && <small>of {total}</small>}</div>
         <div className="jstat"><span className="k">Invites</span><b>{me ? me.invites : '…'}</b></div>
-        <div className="jstat"><span className="k">Streak</span><b>{me ? `${me.streak} day${me.streak === 1 ? '' : 's'}` : '…'}</b></div>
+        <div className="jstat"><span className="k">Streak</span><b>{me ? me.streak : '…'}</b>{me && <small>day{me.streak === 1 ? '' : 's'} in a row</small>}</div>
       </div>
       {pass.key ? (
         <button type="button" className={`btn ${checked ? 'jdone' : 'glow'} jcheck`} onClick={doCheckIn} disabled={state.busy || checked || !me}>
