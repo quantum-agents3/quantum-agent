@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { put } from '@vercel/blob'
 import { addSignup, claimEmail, CREDIT, keyFor, mutate, XP } from './_xp.js'
 import { emailOn, sendWelcome, verifyToken } from './_email.js'
+import { isDisposable } from './_disposable.js'
 
 // Waitlist signups. Each email is stored once per list as a private JSON blob,
 // named by a hash of the address so a repeat signup overwrites instead of duplicating.
@@ -47,6 +48,7 @@ export async function POST(request) {
   const list = String(data.list || '')
   if (!LISTS.has(list)) return json(400, { ok: false, error: 'Unknown list.' })
   if (email.length > 254 || !EMAIL.test(email)) return json(400, { ok: false, error: 'Please enter a valid email address.' })
+  if (isDisposable(email)) return json(400, { ok: false, error: 'Please use a permanent email address, not a temporary one.' })
 
   // Early access also asks for a wallet, an X username and a follow on X.
   let extra = {}
@@ -98,7 +100,7 @@ export async function POST(request) {
   let send = false
   try {
     send = await mutate(state => {
-      addSignup(state, { ref: extra.ref, x: extra.x, wallet: extra.wallet, at: record.at, referredBy: extra.referred_by, requireVerify: verifyOn })
+      addSignup(state, { ref: extra.ref, x: extra.x, wallet: extra.wallet, at: record.at, email, referredBy: extra.referred_by, requireVerify: verifyOn })
       return { result: verifyOn && claimEmail(state, extra.ref) }
     })
   } catch (err) {

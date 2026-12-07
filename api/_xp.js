@@ -36,19 +36,19 @@ async function readJson(pathname) {
   return { data: JSON.parse(await new Response(res.stream).text()), etag: res.blob.etag }
 }
 
-function newUser({ x, wallet, at }) {
-  return { x, w: wallet, t: TASKS, inv: 0, ci: 0, last: null, streak: 0, at }
+function newUser({ x, wallet, at, email }) {
+  return { x, w: wallet, e: email || null, t: TASKS, inv: 0, ci: 0, last: null, streak: 0, at }
 }
 
 // Adds a signup to the state. Invites count once per new person, and not when the
 // new person reuses an X username or wallet that is already on the board.
 // With requireVerify, the invite only counts once the new person confirms their email.
-export function addSignup(state, { ref, x, wallet, at, referredBy, requireVerify = false }) {
+export function addSignup(state, { ref, x, wallet, at, email, referredBy, requireVerify = false }) {
   const u = state.users[ref]
-  if (u) { u.x = x; u.w = wallet; return { added: false } }
+  if (u) { u.x = x; u.w = wallet; if (email) u.e = email; return { added: false } }
   const lx = x.toLowerCase()
   const dup = Object.values(state.users).some(o => o.x.toLowerCase() === lx || (wallet && o.w === wallet))
-  const nu = state.users[ref] = newUser({ x, wallet, at })
+  const nu = state.users[ref] = newUser({ x, wallet, at, email })
   if (dup) nu.dup = true
   if (referredBy && state.users[referredBy] && !dup) {
     nu.by = referredBy
@@ -65,6 +65,25 @@ export function verifyUser(state, ref) {
   u.v = true
   if (u.by && !u.cr && !u.dup && state.users[u.by]) { state.users[u.by].inv++; u.cr = true }
   return { result: { already: false } }
+}
+
+// Admin: mark a member as fake (hidden, and their invite taken back) or restore them.
+export function setFake(state, ref, fake, requireVerify) {
+  const u = state.users[ref]
+  if (!u) return { result: { error: 'not_found' }, write: false }
+  const inviter = u.by && state.users[u.by]
+  if (fake) {
+    if (u.dup && u.flag === 'admin') return { result: { changed: false }, write: false }
+    u.dup = true
+    u.flag = 'admin'
+    if (u.cr && inviter) { inviter.inv = Math.max(0, inviter.inv - 1); u.cr = false }
+  } else {
+    if (!u.dup) return { result: { changed: false }, write: false }
+    delete u.dup
+    u.flag = 'restored'
+    if (inviter && !u.cr && (!requireVerify || u.v)) { inviter.inv++; u.cr = true }
+  }
+  return { result: { changed: true } }
 }
 
 // Whether to send the welcome email now: not once confirmed, and at most every 10 minutes.
@@ -92,7 +111,7 @@ async function rebuild() {
     for (const r of batch) if (r?.ref && r.x) recs.push(r)
   }
   recs.sort((a, b) => String(a.at).localeCompare(String(b.at)))
-  for (const r of recs) addSignup(state, { ref: r.ref, x: r.x, wallet: r.wallet, at: r.at, referredBy: r.referred_by })
+  for (const r of recs) addSignup(state, { ref: r.ref, x: r.x, wallet: r.wallet, at: r.at, email: r.email, referredBy: r.referred_by })
   return state
 }
 

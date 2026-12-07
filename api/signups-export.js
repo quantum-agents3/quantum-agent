@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { adminPassword, authorized, slow } from './_auth.js'
 import { get, list } from '@vercel/blob'
 import { creditOf, readState, xpOf } from './_xp.js'
 
@@ -12,17 +12,6 @@ const COLUMNS = ['email', 'list', 'signed_up_at', 'country', 'page', 'wallet', '
 
 const text = (status, body, headers = {}) =>
   new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', ...headers } })
-
-const digest = s => createHash('sha256').update(String(s)).digest()
-
-function authorized(request, password) {
-  const header = request.headers.get('authorization') || ''
-  if (!header.startsWith('Basic ')) return false
-  let given = ''
-  try { given = Buffer.from(header.slice(6), 'base64').toString('utf8') } catch { return false }
-  const supplied = given.slice(given.indexOf(':') + 1)
-  return timingSafeEqual(digest(supplied), digest(password))
-}
 
 // Quote every cell, and stop spreadsheet apps from running a cell as a formula.
 function cell(value) {
@@ -38,12 +27,11 @@ async function readRecord(pathname) {
 }
 
 export async function GET(request) {
-  const password = process.env.EXPORT_PASSWORD
-  if (!password || password.length < 12) {
+  if (!adminPassword()) {
     return text(503, 'Export is turned off. Set an EXPORT_PASSWORD environment variable (at least 12 characters) in Vercel, then redeploy.')
   }
-  if (!authorized(request, password)) {
-    await new Promise(r => setTimeout(r, 800)) // slow down guessing
+  if (!authorized(request)) {
+    await slow()
     return text(401, 'Password required.', { 'www-authenticate': 'Basic realm="Quantum Agent signups", charset="UTF-8"' })
   }
 

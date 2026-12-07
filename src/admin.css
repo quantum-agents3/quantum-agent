@@ -1,0 +1,46 @@
+/* ---------- Admin (/admin) ---------- */
+.anav{background:var(--glass);gap:14px}
+.anav .atag{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--grad);color:#04050b}
+.anav .aright{margin-left:auto;display:flex;gap:10px;align-items:center}
+.admin{padding-top:120px;min-height:100vh}
+.admin .wrap{max-width:1360px}
+.alogin{max-width:440px;margin:6vh auto;padding:36px;display:grid;gap:12px}
+.alogin h1{font:600 28px var(--disp);margin:0}
+.alogin p{margin:0}
+.alogin input{width:100%;font:16px Manrope,sans-serif;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);min-height:50px}
+.alogin .btn{width:100%}
+.ahead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.ahead h1{font:600 clamp(28px,4vw,44px) var(--disp);margin:0}
+.aacts{display:flex;gap:10px}
+.acards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:28px}
+.acard{padding:18px;display:grid;gap:4px}
+.acard .k{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.acard b{font:600 26px var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acard small{font-size:12px;color:var(--dim)}
+.atools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:26px}
+.atools input{flex:1 1 320px;font:15px Manrope,sans-serif;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);min-height:46px}
+.atools input:focus{outline:none;border-color:rgba(77,243,255,.6)}
+.achips{display:flex;gap:8px;flex-wrap:wrap}
+.admin .ok{margin:12px 0 0;min-height:20px}
+.atable{margin-top:8px;overflow-x:auto;padding:6px}
+.atable table{width:100%;border-collapse:collapse;font-size:14px;min-width:1100px}
+.atable th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.atable td{padding:11px 10px;border-bottom:1px solid rgba(160,190,255,.06);vertical-align:middle}
+.atable .n{text-align:right;font-family:var(--mono)}
+.atable td small{display:block;font-size:11px;color:var(--dim);font-family:var(--mono)}
+.atable td a{color:var(--ink);font-weight:600;text-decoration:none}
+.atable td a:hover{color:var(--cyan)}
+.atable .mono{font-family:var(--mono);font-size:12.5px;color:var(--soft);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atable .cr{color:#7dffb0}
+.atable tr.fake td{opacity:.55}
+.atable tr.fake td:last-child{opacity:1}
+.atable .btn.sm{min-height:34px;padding:0 14px;font-size:13px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font:600 11px var(--mono);border:1px solid var(--line);color:var(--soft);white-space:nowrap;vertical-align:middle;line-height:1.4;margin:0;gap:0}
+.pill.good{color:#7dffb0;border-color:rgba(125,255,176,.35);background:rgba(125,255,176,.06)}
+.pill.bad{color:#ffb44d;border-color:rgba(255,180,77,.35);background:rgba(255,180,77,.06)}
+.aempty{padding:28px;text-align:center;color:var(--dim)}
+.afine{margin:14px 0 40px;font-size:13px;color:var(--dim);max-width:900px}
+[data-theme=light] .atable .cr,[data-theme=light] .pill.good{color:#0a8a4a}
+[data-theme=light] .alogin input,[data-theme=light] .atools input{background:#fff}
+@media(max-width:1100px){.acards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.acards{grid-template-columns:repeat(2,minmax(0,1fr))}.admin{padding-top:100px}}

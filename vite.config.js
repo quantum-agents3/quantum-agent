@@ -14,6 +14,7 @@ export default defineConfig({
         risk: 'risk.html',
         terms: 'terms.html',
         privacy: 'privacy.html',
+        admin: 'admin.html',
       },
     },
   },
