@@ -38,15 +38,28 @@ export function useWallet() {
 export function useChainData(account) {
   const [data, setData] = useState({ loading: deployed })
   const busy = useRef(false)
+  const again = useRef(false)
 
   const load = useCallback(async () => {
-    if (!deployed || busy.current) return
+    if (!deployed) return
+    // a load already running (e.g. from before the wallet connected): run again when it ends
+    if (busy.current) { again.current = true; return }
     busy.current = true
     const who = account || ZERO
     const n = { address: addresses.nft, abi: nftAbi }
     const s = { address: addresses.staking, abi: stakingAbi }
     const safe = (p) => p.catch(() => null)
     try {
+      // collection and wallet reads go out together: the public RPC is slow
+      const userReads = account ? Promise.all([
+        client.readContract({ ...n, functionName: 'mintedBy', args: [who] }),
+        client.readContract({ ...n, functionName: 'tokensOfOwner', args: [who] }),
+        client.readContract({ ...s, functionName: 'stakedOf', args: [who] }),
+        client.readContract({ ...s, functionName: 'earned', args: [who] }),
+        client.readContract({ address: addresses.token, abi: tokenAbi, functionName: 'balanceOf', args: [who] }),
+        client.readContract({ ...n, functionName: 'isApprovedForAll', args: [who, addresses.staking] }),
+        client.getBalance({ address: who }),
+      ]) : Promise.resolve(null)
       const [minted, open, unit, totalStaked, daily, finish, rate, revealed, offset] = await Promise.all([
         client.readContract({ ...n, functionName: 'totalMinted' }),
         client.readContract({ ...n, functionName: 'mintOpen' }),
@@ -59,16 +72,9 @@ export function useChainData(account) {
         client.readContract({ ...n, functionName: 'revealOffset' }),
       ])
       let user = null
-      if (account) {
-        const [mintedBy, owned, staked, earned, qape, approved, eth] = await Promise.all([
-          client.readContract({ ...n, functionName: 'mintedBy', args: [who] }),
-          client.readContract({ ...n, functionName: 'tokensOfOwner', args: [who] }),
-          client.readContract({ ...s, functionName: 'stakedOf', args: [who] }),
-          client.readContract({ ...s, functionName: 'earned', args: [who] }),
-          client.readContract({ address: addresses.token, abi: tokenAbi, functionName: 'balanceOf', args: [who] }),
-          client.readContract({ ...n, functionName: 'isApprovedForAll', args: [who, addresses.staking] }),
-          client.getBalance({ address: who }),
-        ])
+      const ur = await userReads
+      if (ur) {
+        const [mintedBy, owned, staked, earned, qape, approved, eth] = ur
         user = {
           mintedBy: Number(mintedBy),
           owned: owned.map(Number),
@@ -86,8 +92,11 @@ export function useChainData(account) {
       setData((d) => ({ ...d, loading: false, error: e?.shortMessage || 'Could not reach the network.' }))
     } finally {
       busy.current = false
+      if (again.current) { again.current = false; loadRef.current() }
     }
   }, [account])
+  const loadRef = useRef(load)
+  loadRef.current = load
 
   useEffect(() => {
     load()

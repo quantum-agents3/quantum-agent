@@ -85,7 +85,8 @@ p { margin: 0 0 10px; }
 
 .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 .netcard, .walletcard { border: var(--b); border-radius: var(--r); padding: 12px 14px; }
-.netcard .row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
+.netcard .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 3px 0; }
+.netcard .row b { text-align: right; }
 .netcard span { color: var(--muted); }
 .walletcard { background: var(--ink); color: var(--paper); }
 .wc-top { display: flex; align-items: center; gap: 8px; font-size: 14px; }

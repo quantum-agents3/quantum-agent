@@ -89,7 +89,9 @@ export default function Stake({ data, wallet, send, go }) {
         <Stat big label="Your $QAPE / day" value={<span className="mono">{myDaily != null ? fmtToken(myDaily, 1) : '—'}</span>} sub={data.daily ? `${fmtToken(data.daily, 1)} per ape` : 'Split per staked ape'} />
       </div>
 
-      {!wallet.account ? (
+      {wallet.account && !u && deployed ? (
+        <Panel title="Reading your apes…"><p className="muted">Fetching your wallet from the chain.</p></Panel>
+      ) : !wallet.account ? (
         <Panel title="Connect to see your apes">
           <p>Connect the wallet that holds your apes to stake them.</p>
           <button className="btn" onClick={wallet.connect}>Connect wallet</button>

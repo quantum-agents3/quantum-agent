@@ -21,7 +21,26 @@ if (!process.env.HARDHAT_NATIVE_SOLC) {
 
 const key = process.env.DEPLOYER_KEY ? [process.env.DEPLOYER_KEY] : [];
 
+// Blockscout explorers; no API key needed.
+const etherscan = {
+  apiKey: { robinhood: "blockscout", robinhoodTestnet: "blockscout" },
+  customChains: [
+    {
+      network: "robinhood",
+      chainId: 4663,
+      urls: { apiURL: "https://robinhoodchain.blockscout.com/api", browserURL: "https://robinhoodchain.blockscout.com" },
+    },
+    {
+      network: "robinhoodTestnet",
+      chainId: 46630,
+      urls: { apiURL: "https://explorer.testnet.chain.robinhood.com/api", browserURL: "https://explorer.testnet.chain.robinhood.com" },
+    },
+  ],
+};
+
 module.exports = {
+  etherscan,
+  sourcify: { enabled: false },
   solidity: {
     version: "0.8.28",
     settings: { optimizer: { enabled: true, runs: 500 }, evmVersion: "cancun" },
