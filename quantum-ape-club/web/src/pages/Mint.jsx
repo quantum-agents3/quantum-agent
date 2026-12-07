@@ -10,6 +10,7 @@ export default function Mint({ data, wallet, send }) {
   const supplyLeft = 1997 - (data.minted ?? 0)
   const cap = Math.max(0, Math.min(left, supplyLeft))
   const [qty, setQty] = useState(1)
+  const [measuring, setMeasuring] = useState(false)
   const q = Math.min(Math.max(qty, cap ? 1 : 0), cap || 1)
 
   const freeLeft = mintedBy >= 1 ? 0 : 1
@@ -32,9 +33,11 @@ export default function Mint({ data, wallet, send }) {
     if (!wallet.account) return wallet.connect()
     // pay 2% over the quote: the oracle can tick between quote and inclusion; excess is refunded on-chain
     const value = total ? (total * 102n) / 100n : 0n
+    setMeasuring(true)
     const ok = await send(`Mint ${q} ape${q > 1 ? 's' : ''}`, {
       address: addresses.nft, abi: nftAbi, functionName: 'mint', args: [BigInt(q)], value,
-    })
+    }, `Collapsed: ${q} ape${q > 1 ? 's' : ''} minted`)
+    setMeasuring(false)
     if (ok) setQty(1)
   }
 
@@ -42,7 +45,8 @@ export default function Mint({ data, wallet, send }) {
     <>
       <header className="page-head">
         <p className="eyebrow">02 · Mint</p>
-        <h2>Mint a Quantum Ape</h2>
+        <h2>Measure a Quantum Ape</h2>
+        <p className="muted">Until reveal, your ape stays in superposition: every one of the 1,997 outcomes is possible. Minting is the measurement.</p>
       </header>
 
       <div className="mint">
@@ -78,7 +82,9 @@ export default function Mint({ data, wallet, send }) {
             </tbody>
           </table>
 
-          <button className="btn btn-lg btn-block" onClick={onMint} disabled={disabled}>{label}</button>
+          <button className={`btn btn-lg btn-block${measuring ? ' btn-measuring' : ''}`} onClick={onMint} disabled={disabled || measuring}>
+            {measuring ? <>Measuring |ψ⟩<span className="dots" /></> : label}
+          </button>
 
           <dl className="facts">
             <div><dt>Your mints</dt><dd className="mono">{wallet.account ? `${mintedBy} / ${MAX}` : '—'}</dd></div>

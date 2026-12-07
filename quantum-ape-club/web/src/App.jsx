@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { CHAIN_ID, chain, client, deployed, ensureChain, errorText, explorer, walletClient } from './chain.js'
 import { Ape, Toast, fmt, fmtEth, fmtToken, short } from './ui.jsx'
+import { Orbit, QNum } from './quantum.jsx'
 import { useChainData, useRoute, useWallet } from './useApp.js'
 import Overview from './pages/Overview.jsx'
 import Mint from './pages/Mint.jsx'
@@ -12,7 +13,7 @@ import Faq from './pages/Faq.jsx'
 const NAV = [
   ['overview', 'Overview', '01'],
   ['mint', 'Mint', '02'],
-  ['stake', 'Stake & Farm', '03'],
+  ['stake', 'Entangle & Farm', '03'],
   ['gallery', 'Gallery', '04'],
   ['tokenomics', '$QAPE', '05'],
   ['faq', 'FAQ', '06'],
@@ -27,7 +28,7 @@ export default function App() {
   const [menu, setMenu] = useState(false)
 
   // Send a contract write: simulate (readable errors), sign, wait, refresh.
-  const send = useCallback(async (title, req) => {
+  const send = useCallback(async (title, req, doneTitle) => {
     if (!wallet.account) { await wallet.connect(); return false }
     setToast({ kind: 'pending', title, body: 'Confirm in your wallet…' })
     try {
@@ -37,7 +38,7 @@ export default function App() {
       setToast({ kind: 'pending', title, body: 'Waiting for confirmation…' })
       const r = await client.waitForTransactionReceipt({ hash })
       if (r.status !== 'success') throw new Error('Transaction reverted.')
-      setToast({ kind: 'ok', title: `${title}: done`, body: explorer ? <a href={`${explorer}/tx/${hash}`} target="_blank" rel="noreferrer">View transaction ↗</a> : null })
+      setToast({ kind: 'ok', title: doneTitle || `${title}: done`, body: explorer ? <a href={`${explorer}/tx/${hash}`} target="_blank" rel="noreferrer">View transaction ↗</a> : null })
       reload()
       return true
     } catch (e) {
@@ -53,7 +54,7 @@ export default function App() {
     <div className={`shell${menu ? ' menu-open' : ''}`}>
       <aside className="side">
         <a className="brand" href="#/overview" onClick={() => setMenu(false)}>
-          <Ape id={777} size={44} className="brand-ape" alt="" />
+          <span className="brand-mark"><Ape id={777} size={44} className="brand-ape" alt="" /><Orbit /></span>
           <span>Quantum<br />Ape Club</span>
         </a>
         <button className="burger" onClick={() => setMenu((m) => !m)} aria-label="Menu" aria-expanded={menu}>
@@ -115,6 +116,7 @@ function Ticker({ data }) {
     ['QAC', deployed ? `${fmt(data.minted ?? 0)} / 1,997` : '1,997 supply'],
     ['MINT', data.unit ? `${fmtEth(data.unit)} ETH` : '$0.10'],
     ['FREE', '1 / wallet'],
+    ['STATES', '4 quantum'],
     ['STAKED', deployed ? fmt(data.totalStaked ?? 0) : '—'],
     ['$QAPE/DAY/APE', data.daily ? fmtToken(data.daily, 1) : '—'],
     ['SUPPLY', '66M $QAPE'],
@@ -122,7 +124,7 @@ function Ticker({ data }) {
   return (
     <div className="ticker" aria-label="Collection stats">
       {items.map(([k, v]) => (
-        <div key={k} className="tick"><span>{k}</span><b>{v}</b></div>
+        <div key={k} className="tick"><span>{k}</span><b><QNum>{v}</QNum></b></div>
       ))}
     </div>
   )

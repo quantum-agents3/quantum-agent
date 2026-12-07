@@ -73,8 +73,9 @@ export default function Stake({ data, wallet, send, go }) {
   return (
     <>
       <header className="page-head">
-        <p className="eyebrow">03 · Stake & Farm</p>
-        <h2>Your ape portfolio</h2>
+        <p className="eyebrow">03 · Entangle & Farm</p>
+        <h2>Entangle your apes</h2>
+        <p className="muted">Staking entangles your ape with the vault: it stays yours, and $QAPE flows to it every second until you unstake.</p>
       </header>
 
       {!deployed && <div className="notice">Staking opens after launch. The vault streams 23,760,000 $QAPE to stakers.</div>}

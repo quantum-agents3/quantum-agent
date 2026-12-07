@@ -3,7 +3,7 @@ import { SUPPLY, TRAIT_LABEL, TRAIT_ORDER, collection, traitCounts } from '../ar
 import { Ape, fmt } from '../ui.jsx'
 
 const PAGE = 48
-const FILTERS = TRAIT_ORDER.filter((k) => k !== 'pattern')
+const FILTERS = TRAIT_ORDER
 
 export default function Gallery({ data }) {
   const all = useMemo(() => collection(), [])

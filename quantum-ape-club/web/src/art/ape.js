@@ -30,18 +30,21 @@ const BGS = {
 // [value, weight]
 const TABLE = {
   background: [['Paper', 16], ['Mint', 14], ['Sky', 14], ['Lilac', 12], ['Sand', 12], ['Concrete', 12], ['Coral', 12], ['Ink', 8]],
-  pattern: [['Plain', 55], ['Grid', 20], ['Halftone', 15], ['Stars', 10]],
-  fur: [['Classic', 22], ['Midnight', 16], ['Golden', 14], ['Silver', 13], ['Cream', 13], ['Zombie', 10], ['Robot', 8], ['Quantum', 4]],
+  pattern: [['Plain', 36], ['Orbits', 13], ['Wavefunction', 12], ['Grid', 12], ['Halftone', 10], ['Stars', 10], ['Bloch Sphere', 7]],
+  fur: [['Classic', 20], ['Midnight', 15], ['Golden', 14], ['Silver', 13], ['Cream', 12], ['Zombie', 10], ['Robot', 8], ['Quantum', 8]],
   eyes: [['Normal', 26], ['Sleepy', 14], ['Shades', 13], ['3D Glasses', 11], ['Visor', 10], ['Diamond', 9], ['Void', 9], ['Laser', 8]],
   mouth: [['Neutral', 24], ['Smirk', 18], ['Grin', 16], ['Frown', 12], ['Cigar', 11], ['Gold Grill', 10], ['Bubblegum', 9]],
   head: [['None', 18], ['Beanie', 15], ['Cap', 15], ['Headphones', 13], ['Mohawk', 11], ['Antenna', 10], ['Crown', 9], ['Halo', 9]],
   outfit: [['None', 14], ['Hoodie', 19], ['Tee', 18], ['Suit', 14], ['Puffer', 13], ['Lab Coat', 11], ['Gold Chain', 11]],
   earring: [['None', 88], ['Gold', 9], ['Diamond', 3]],
+  particle: [['None', 70], ['Qubit Orb', 13], ['Electron', 11], ['Photon', 6]],
+  // every ape is in one quantum state; Collapsed (perfectly still) is the rarest
+  state: [['Superposition', 32], ['Entangled', 32], ['Tunneling', 30], ['Collapsed', 6]],
 }
-export const TRAIT_ORDER = ['background', 'pattern', 'fur', 'eyes', 'mouth', 'head', 'outfit', 'earring']
+export const TRAIT_ORDER = ['state', 'background', 'pattern', 'fur', 'eyes', 'mouth', 'head', 'outfit', 'earring', 'particle']
 export const TRAIT_LABEL = {
-  background: 'Background', pattern: 'Pattern', fur: 'Fur', eyes: 'Eyes',
-  mouth: 'Mouth', head: 'Head', outfit: 'Outfit', earring: 'Earring',
+  state: 'Quantum State', background: 'Background', pattern: 'Pattern', fur: 'Fur', eyes: 'Eyes',
+  mouth: 'Mouth', head: 'Head', outfit: 'Outfit', earring: 'Earring', particle: 'Particle',
 }
 
 const HAT_COLORS = ['#e4572e', '#2e86de', '#1b1b1b', '#f4d35e', '#43aa8b', '#9b5de5', '#f15bb5']
@@ -84,7 +87,9 @@ function rollTraits(id, salt) {
   for (const k of TRAIT_ORDER) t[k] = pick(r, TABLE[k])
   // dark background gets stars more often; stars only look right on Ink
   if (t.pattern === 'Stars' && t.background !== 'Ink') t.pattern = 'Plain'
-  if (t.background === 'Ink' && r() < 0.6) t.pattern = 'Stars'
+  if (t.background === 'Ink' && t.pattern === 'Plain' && r() < 0.7) t.pattern = 'Stars'
+  // the Bloch sphere sits top-left, where a cap brim would cover it
+  if (t.pattern === 'Bloch Sphere' && t.head === 'Cap') t.pattern = 'Orbits'
   // halo/antenna/crown sit above the head; headphones cover ears, so no earring
   if (t.head === 'Headphones') t.earring = 'None'
   t.hatColor = HAT_COLORS[Math.floor(r() * HAT_COLORS.length)]
@@ -164,6 +169,30 @@ class Grid {
   dot(x, y, c, s = 0.5) { this.box(x, y, s, s, c) }
   rect(x0, y0, x1, y1, c) { this.box(x0, y0, x1 - x0 + 1, y1 - y0 + 1, c) }
   rows(spec, c) { for (const [y, x0, x1] of spec) this.box(x0, y, x1 - x0 + 1, 1, c) }
+  // ellipse outline `th` px thick, rotated `ang` radians; `dash` > 0 breaks it into that many dashes
+  ring(cx, cy, rx, ry, ang, th, c, dash = 0) {
+    const ca = Math.cos(-ang), sa = Math.sin(-ang), R = Math.max(rx, ry) + th
+    for (let j = Math.floor((cy - R) * Q); j < Math.ceil((cy + R) * Q); j++) {
+      for (let i = Math.floor((cx - R) * Q); i < Math.ceil((cx + R) * Q); i++) {
+        if (i < 0 || j < 0 || i >= N || j >= N) continue
+        const x = (i + 0.5) / Q - cx, y = (j + 0.5) / Q - cy
+        const u = x * ca - y * sa, v = x * sa + y * ca
+        const d = Math.hypot(u / rx, v / ry)
+        if (d === 0) continue
+        const grad = Math.hypot(u / (rx * rx), v / (ry * ry)) / d
+        if (Math.abs(d - 1) / grad > th / 2) continue
+        if (dash && Math.floor(((Math.atan2(v / ry, u / rx) + Math.PI) / (2 * Math.PI)) * dash * 2) % 2) continue
+        this.m.set(j * N + i, c)
+      }
+    }
+  }
+  disc(cx, cy, r, c) {
+    for (let j = Math.floor((cy - r) * Q); j < Math.ceil((cy + r) * Q); j++) {
+      for (let i = Math.floor((cx - r) * Q); i < Math.ceil((cx + r) * Q); i++) {
+        if (i >= 0 && j >= 0 && i < N && j < N && Math.hypot((i + 0.5) / Q - cx, (j + 0.5) / Q - cy) <= r) this.m.set(j * N + i, c)
+      }
+    }
+  }
   del(x, y) {
     for (let j = y * Q; j < (y + 1) * Q; j++) for (let i = x * Q; i < (x + 1) * Q; i++) this.m.delete(j * N + i)
   }
@@ -487,18 +516,148 @@ function drawEarring(g, t) {
 function drawBackground(t) {
   const bg = BGS[t.background]
   const g = new Grid()
+  const fx = []
+  const dark = t.background === 'Ink'
   g.box(0, 0, 32, 32, bg)
-  const line = shade(bg, t.background === 'Ink' ? 1.9 : 0.92)
-  if (t.pattern === 'Grid') {
-    for (let i = 0; i < SIZE; i += 4) { g.box(i, 0, 0.25, 32, line); g.box(0, i, 32, 0.25, line) }
-  } else if (t.pattern === 'Halftone') {
-    // dots grow toward the bottom: ¼ → ½ → 1 px
-    for (let y = 1; y < SIZE; y += 3) {
-      const s = y > 21 ? 1 : y > 10 ? 0.5 : 0.25
-      for (let x = (y % 2) * 2; x < SIZE; x += 4) g.box(x, y, s, s, line)
+  const line = shade(bg, dark ? 1.9 : 0.92)
+  const ink = shade(bg, dark ? 2.6 : 0.7)
+  const wave = shade(bg, dark ? 2.1 : 0.86)
+  const accent = dark ? '#4dfcff' : '#1d6fd1'
+  switch (t.pattern) {
+    case 'Grid':
+      for (let i = 0; i < SIZE; i += 4) { g.box(i, 0, 0.25, 32, line); g.box(0, i, 32, 0.25, line) }
+      break
+    case 'Halftone':
+      // dots grow toward the bottom: ¼ → ½ → 1 px
+      for (let y = 1; y < SIZE; y += 3) {
+        const s = y > 21 ? 1 : y > 10 ? 0.5 : 0.25
+        for (let x = (y % 2) * 2; x < SIZE; x += 4) g.box(x, y, s, s, line)
+      }
+      break
+    case 'Wavefunction': {
+      // ψ: a wave packet across the top in ½ px, fainter ¼ px echoes down the sides
+      const packet = (y0, amp, k, width, th, c, x0 = 0, x1 = SIZE) => {
+        const at = (x) => Math.round((y0 + amp * Math.exp(-(((x - 16) / width) ** 2)) * Math.sin(k * (x - 16))) * 4) / 4
+        for (let x = x0; x < x1; x += 0.25) {
+          const y = at(x), prev = at(x - 0.25)
+          // join steep steps so the line stays unbroken
+          const top = Math.min(y, prev + (prev < y ? 0.25 : 0)), bottom = Math.max(y, prev - (prev > y ? 0.25 : 0))
+          g.box(x, top, 0.25, bottom - top + th, c)
+        }
+      }
+      packet(3.5, 2.6, 1.3, 9, 0.5, ink)
+      for (const [y, a] of [[11, 1.2], [17, 1], [23, 0.8]]) {
+        packet(y, a * 3, 1.1, 30, 0.25, wave, 0, 7)
+        packet(y, a * 3, 1.1, 30, 0.25, wave, 25, 32)
+      }
+      fx.push(`<rect x="0" y="0" width="0.5" height="0.5" fill="${accent}">${anim('x', Array.from({ length: 32 }, (_, i) => i).join(';'), 2.4, t.phase)}${anim('y', Array.from({ length: 32 }, (_, i) => +(Math.round((3.5 + 2.6 * Math.exp(-(((i - 16) / 9) ** 2)) * Math.sin(1.3 * (i - 16))) * 4) / 4 - 0.25).toFixed(2)).join(';'), 2.4, t.phase)}</rect>`)
+      break
+    }
+    case 'Orbits': {
+      const orbits = [[0, 13.5, 4.2], [Math.PI / 3, 13.5, 4.2], [-Math.PI / 3, 13.5, 4.2]]
+      for (const [ang, rx, ry] of orbits) g.ring(16, 14, rx, ry, ang, 0.25, ink)
+      orbits.forEach(([ang, rx, ry], i) => fx.push(orbiter(16, 14, rx, ry, ang, 0.5, accent, 3.6 + i, (t.phase + i * 0.37) % 1)))
+      break
+    }
+    case 'Bloch Sphere': {
+      const cx = 5, cy = 5, r = 3.5
+      g.ring(cx, cy, r, r, 0, 0.25, ink)
+      g.ring(cx, cy, r, 1, 0, 0.25, ink, 6)
+      g.box(cx - 0.125, cy - r - 0.75, 0.25, 2 * r + 1.5, line)
+      g.dot(cx - 0.25, cy - r - 0.25, ink); g.dot(cx - 0.25, cy + r - 0.25, ink)
+      fx.push(blochVector(cx, cy, accent, t.phase))
+      break
     }
   }
-  return g
+  return { g, fx }
+}
+
+// a dot travelling round an ellipse
+function orbitPoints(cx, cy, rx, ry, ang, n) {
+  const pts = []
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2
+    const u = Math.cos(a) * rx, v = Math.sin(a) * ry
+    pts.push([cx + u * Math.cos(ang) - v * Math.sin(ang), cy + u * Math.sin(ang) + v * Math.cos(ang)])
+  }
+  return pts
+}
+
+function orbiter(cx, cy, rx, ry, ang, size, c, dur, phase) {
+  const pts = orbitPoints(cx, cy, rx, ry, ang, 36)
+  const q = (v) => Math.round(v * 4) / 4 - size / 2
+  return `<rect x="${q(pts[0][0])}" y="${q(pts[0][1])}" width="${size}" height="${size}" fill="${c}">`
+    + anim('x', pts.map((p) => q(p[0])).join(';'), dur, phase)
+    + anim('y', pts.map((p) => q(p[1])).join(';'), dur, phase)
+    + `</rect>`
+}
+
+// state vector precessing around the Bloch sphere's z axis
+function blochVector(cx, cy, c, phase) {
+  const pts = orbitPoints(cx, cy - 2.2, 2.4, 0.7, 0, 24)
+  const q = (v) => Math.round(v * 4) / 4
+  const dur = 3
+  return `<g><line x1="${cx}" y1="${cy}" x2="${q(pts[0][0])}" y2="${q(pts[0][1])}" stroke="${c}" stroke-width="0.25">`
+    + anim('x2', pts.map((p) => q(p[0])).join(';'), dur, phase) + anim('y2', pts.map((p) => q(p[1])).join(';'), dur, phase)
+    + `</line><rect x="${q(pts[0][0]) - 0.25}" y="${q(pts[0][1]) - 0.25}" width="0.5" height="0.5" fill="${c}">`
+    + anim('x', pts.map((p) => q(p[0]) - 0.25).join(';'), dur, phase) + anim('y', pts.map((p) => q(p[1]) - 0.25).join(';'), dur, phase)
+    + `</rect></g>`
+}
+
+function drawParticle(t, fx) {
+  switch (t.particle) {
+    case 'Qubit Orb': {
+      const g = new Grid()
+      g.ring(27.5, 5, 2.4, 0.8, -0.35, 0.25, '#9ad7ff')
+      g.disc(27.5, 5, 1.25, '#4dfcff'); g.disc(27.5, 5, 0.75, '#b9fdff')
+      g.dot(27, 4.25, '#ffffff', 0.25)
+      fx.push(`<g>${g.svg()}<animateTransform attributeName="transform" type="translate" values="0 0;0 -0.5;0 -0.75;0 -0.5" dur="2s" begin="${begin(t.phase, 2)}" calcMode="discrete" repeatCount="indefinite"/>${anim('opacity', '1;0.85;1;0.9', 1.2, t.phase)}</g>`)
+      break
+    }
+    case 'Electron': {
+      const g = new Grid()
+      g.ring(16, 9.5, 11, 2.6, -0.2, 0.25, '#7fd8ff', 18)
+      fx.push(`<g opacity="0.55">${g.svg()}</g>`)
+      fx.push(orbiter(16, 9.5, 11, 2.6, -0.2, 0.75, '#4dfcff', 2.2, t.phase))
+      break
+    }
+    case 'Photon': {
+      const dur = 2.6, p = begin(t.phase, dur)
+      const xs = Array.from({ length: 20 }, (_, i) => -3 + i * 2)
+      const ys = xs.map((x) => +(1 + x * 0.12).toFixed(2))
+      fx.push(`<g><rect x="-3" y="1" width="1.5" height="0.25" fill="#fff3a6"><animate attributeName="x" values="${xs.join(';')}" dur="${dur}s" begin="${p}" calcMode="discrete" repeatCount="indefinite"/><animate attributeName="y" values="${ys.join(';')}" dur="${dur}s" begin="${p}" calcMode="discrete" repeatCount="indefinite"/></rect>`
+        + `<rect x="-1.5" y="0.875" width="0.5" height="0.5" fill="#ffffff"><animate attributeName="x" values="${xs.map((x) => x + 1.5).join(';')}" dur="${dur}s" begin="${p}" calcMode="discrete" repeatCount="indefinite"/><animate attributeName="y" values="${ys.map((y) => +(y - 0.125).toFixed(3)).join(';')}" dur="${dur}s" begin="${p}" calcMode="discrete" repeatCount="indefinite"/></rect></g>`)
+      break
+    }
+  }
+}
+
+// Quantum State: drawn around the finished ape (referenced as #id)
+function stateLayers(t, id) {
+  const ref = `<use href="#${id}"/>`
+  switch (t.state) {
+    case 'Superposition':
+      // a faint second copy flickers left/right, then collapses back
+      return {
+        under: `<g opacity="0">${ref}<animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;-1.5 0;-1.5 0;1.5 0;1.5 0;-0.5 0;0 0;0 0" dur="3.6s" begin="${begin(t.phase, 3.6)}" calcMode="discrete" repeatCount="indefinite"/>${anim('opacity', '0;0;0;0.32;0.22;0.32;0.22;0.12;0;0', 3.6, t.phase)}</g>`,
+        over: '',
+      }
+    case 'Entangled': {
+      // eyes and two particles change colour together
+      const cols = '#4dfcff;#ff4dd8;#ffe27a;#4dfcff'
+      const eyes = `<g opacity="0.38" fill="#4dfcff">${rects([[11, 12, 3, 2], [18, 12, 3, 2]], '')}${anim('fill', cols, 2.4, t.phase)}</g>`
+      const pair = (x, y) => `<rect x="${x}" y="${y}" width="0.75" height="0.75"/><rect x="${x + 0.25}" y="${y - 0.5}" width="0.25" height="1.75"/><rect x="${x - 0.5}" y="${y + 0.25}" width="1.75" height="0.25"/>`
+      return { under: '', over: `${eyes}<g fill="#4dfcff">${pair(2.5, 9)}${pair(28.75, 9)}${anim('fill', cols, 2.4, t.phase)}${anim('opacity', '1;0.5;1;0.7', 0.6, t.phase)}</g>` }
+    }
+    case 'Tunneling': {
+      // slices of the ape blink out of existence for an instant
+      const bg = BGS[t.background]
+      const band = (y, h, delay) => `<g opacity="0"><rect x="3" y="${y}" width="26" height="${h}" fill="${bg}"/>${anim('opacity', '0;0;0;0;1;0;1;0;0;0;0;0', 3, (t.phase + delay) % 1)}</g>`
+      return { under: '', over: band(9, 1, 0) + band(17.5, 0.5, 0.31) + band(27, 1, 0.63) }
+    }
+    default:
+      return { under: '', over: '' }
+  }
 }
 
 // ---------------------------------------------------------------- motion (SMIL)
@@ -607,18 +766,31 @@ export function renderSvg(t, { size, title } = {}) {
   ape.outline()
   drawEyes(ape, t, f, fx)
   drawMouth(ape, t, f, fx)
+  drawParticle(t, fx)
 
-  const bob = 1.6
+  const id = 'q' + hash32(dna(t)).toString(36)
+  const back = drawBackground(t)
+  const state = stateLayers(t, id)
+  const still = t.state === 'Collapsed'
+
+  // Quantum fur: cyan/magenta split copies flash during the glitch
+  const split = t.fur === 'Quantum'
+    ? `<filter id="${id}c"><feColorMatrix values="0 0 0 0 0.3  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter><filter id="${id}m"><feColorMatrix values="0 0 0 0 1  0 0 0 0 0.3  0 0 0 0 0.85  0 0 0 1 0"/></filter>`
+    : ''
+  const splitUse = t.fur === 'Quantum'
+    ? [['c', '-0.75 0'], ['m', '0.75 0']].map(([k, d]) => `<g opacity="0" transform="translate(${d})"><use href="#${id}" filter="url(#${id}${k})"/>${anim('opacity', '0;0;0;0;0.55;0.4;0;0', 2.8, t.phase)}</g>`).join('')
+    : ''
   const glitch = t.fur === 'Quantum'
     ? `<animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;0 0;0.5 0;-0.5 0;0.25 0;0 0" dur="2.8s" begin="${begin(t.phase, 2.8)}" calcMode="discrete" repeatCount="indefinite" additive="sum"/>`
     : ''
+  const bob = still ? '' : `<animateTransform attributeName="transform" type="translate" values="0 0;0 0.5" dur="1.6s" begin="${begin(t.phase, 1.6)}" calcMode="discrete" repeatCount="indefinite"/>`
   const dim = size ? ` width="${size}" height="${size}"` : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"${dim} shape-rendering="crispEdges">${title ? `<title>${title}</title>` : ''}`
-    + drawBackground(t).svg()
+    + `<defs>${split}<g id="${id}">${ape.svg()}${fx.join('')}</g></defs>`
+    + back.g.svg() + back.fx.join('')
     + (t.pattern === 'Stars' ? stars(t) : '')
-    + `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0.5" dur="${bob}s" begin="${begin(t.phase, bob)}" calcMode="discrete" repeatCount="indefinite"/>${glitch}`
-    + ape.svg() + fx.join('')
-    + `</g></svg>`
+    + `<g>${bob}${state.under}${splitUse}<g>${glitch}<use href="#${id}"/></g>${state.over}</g>`
+    + `</svg>`
 }
 
 export const apeSvg = (id, opts) => renderSvg(traitsOf(id), { title: `Quantum Ape #${id}`, ...opts })

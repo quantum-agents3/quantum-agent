@@ -4,6 +4,7 @@ const QA = [
   ['How many can I mint?', 'Up to 6 per wallet: 1 free + 5 paid.'],
   ['Which wallet do I need?', 'Any EVM wallet that supports custom networks, like MetaMask or Rabby. The site adds Robinhood Chain (chain ID 4663) for you. You need a little ETH on Robinhood Chain for gas.'],
   ['When do I see my ape?', 'All apes show a hidden image until reveal. At reveal the contract fixes a random shuffle on-chain, so nobody can pick a rare ape by timing their mint.'],
+  ['What makes them quantum?', 'Every ape carries a Quantum State: Superposition (a ghost copy flickers beside it), Entangled (eyes and a particle pair change colour in sync), Tunneling (slices blink out for an instant) or Collapsed (perfectly still, the rarest). Some also have quantum backgrounds (atom orbits, a ψ wave, a Bloch sphere) or a particle: a qubit orb, an orbiting electron or a passing photon.'],
   ['How does staking work?', 'Stake moves your ape into the staking vault contract. Only you can unstake it, at any time, and unstaking also claims your $QAPE. While staked, it can\'t be listed or sold.'],
   ['How much $QAPE do I earn?', '23.76M $QAPE (36% of supply) streams to stakers over the reward period, split equally between every staked ape. Your live rate is on the Stake page.'],
   ['Is there a team allocation?', 'No team bucket in $QAPE: 36% staking, 4% liquidity, 60% community rewards. Mint revenue goes to the project wallet.'],

@@ -69,6 +69,10 @@ cd art
 node generate.mjs            # out/images/1..1997.svg, out/hidden/, out/RARITY.md
 ```
 
+Every ape has a **Quantum State** (Superposition 31%, Entangled 33%, Tunneling 30%, Collapsed 6%),
+and many carry a quantum background (Orbits, Wavefunction, Bloch Sphere) or a particle (Qubit Orb,
+Electron, Photon). Quantum fur is 8% and flashes a cyan/magenta split when it glitches.
+
 Each ape mixes pixel sizes on a 32×32 canvas: chunky 1 px for the silhouette, fur, hats and
 clothes; ½ px for the outline, eyes, mouths, seams, chains and smoke; ¼ px for catchlights,
 sparkles, stitches and grid lines.
