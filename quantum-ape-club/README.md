@@ -102,6 +102,13 @@ Optional `VITE_RPC_URL` points the site at your own RPC (Alchemy, QuickNode…);
 Robinhood RPC is rate-limited. Before contracts are deployed the site runs in "pre-launch"
 mode: everything renders, mint/stake buttons are disabled.
 
+### Hosting
+
+Live at https://quantum-ape-club.vercel.app (Vercel project `quantum-ape-club`, root
+`quantum-ape-club/web`, production branch `claude/gifted-mayer-krns4i`). Every push to that
+branch redeploys. The site is built with `VITE_CHAIN_ID=46630` (testnet), set in the Vercel
+project's environment variables: change it to `4663` and redeploy for mainnet.
+
 ## Before mainnet: read this
 
 - **Get an audit** or at least a second reviewer on `contracts/`. Tests cover the main paths,
