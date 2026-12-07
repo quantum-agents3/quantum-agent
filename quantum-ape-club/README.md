@@ -113,12 +113,17 @@ project's environment variables; set it to `46630` for the testnet contracts.
 
 | | Mainnet (4663) | Testnet (46630) |
 |---|---|---|
-| QuantumApeClub | `0x4A4aAec54141Bd24f0ACb6c2cb068846c252fFd6` | `0x5384171e2470beFE2478F35444897b17b1584B60` |
-| ApeStaking | `0xF1A15f7dc1C804C114A1F79CFC7F685cb0AEb010` | `0x23A20fcecC3F79b206B10e06462fb422A1A9afCa` |
-| QapeToken | `0x2e1AfA57c3fa7fcc9De83D1958c3c3951BFfb118` | `0x5F0C89087B5D902277Ac15b68B8D506E7115043C` |
+| QuantumApeClub | `0x655f9c678ABAE5f88AA1b15B8799ef53671f8922` | `0x5384171e2470beFE2478F35444897b17b1584B60` |
+| ApeStaking | `0x39032B2B8E2C3463c08CBB4f755cBAd801AA3214` | `0x23A20fcecC3F79b206B10e06462fb422A1A9afCa` |
+| QapeToken | `0xAFCfD3eBd51F4EC910800c1e22dff2b7e4d68Ae0` | `0x5F0C89087B5D902277Ac15b68B8D506E7115043C` |
 
-Mainnet: mint closed at deploy, fixed fallback price (no Chainlink feed set), staking
-stream runs 2026-12-07 to 2027-12-07.
+Mainnet: mint closed and transfers paused at deploy, fixed fallback price (no Chainlink
+feed set), free mint behind passes from `web/api/pass.js` (signer
+`0x634eAe04405086d7fd8C3D1AB5eAd724cD3Df1AE`), staking stream 2026-12-07 to 2027-12-07.
+The first mainnet deployment (NFT `0x4A4a…fFd6`) is abandoned: mint never opened.
+
+The pass function needs two Vercel env vars, both Sensitive: `PASS_SIGNER_KEY` (the
+signer's private key) and `ETHERSCAN_API_KEY`.
 
 ## Before mainnet: read this
 
