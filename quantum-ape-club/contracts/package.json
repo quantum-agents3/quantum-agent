@@ -1,0 +1,16 @@
+{
+  "name": "quantum-ape-club-contracts",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:robinhood": "hardhat run scripts/deploy.js --network robinhood",
+    "deploy:testnet": "hardhat run scripts/deploy.js --network robinhoodTestnet"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.6.1",
+    "hardhat": "^2.30.0",
+    "solc": "^0.8.28"
+  }
+}
