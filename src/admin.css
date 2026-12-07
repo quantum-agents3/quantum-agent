@@ -44,3 +44,5 @@
 [data-theme=light] .alogin input,[data-theme=light] .atools input{background:#fff}
 @media(max-width:1100px){.acards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.acards{grid-template-columns:repeat(2,minmax(0,1fr))}.admin{padding-top:100px}}
+.atable .wv{margin-left:6px;color:#7dffb0;font-weight:700}
+[data-theme=light] .atable .wv{color:#0a8a4a}

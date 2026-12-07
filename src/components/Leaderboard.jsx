@@ -74,7 +74,7 @@ export default function Leaderboard() {
             {me && !meInTop && (
               <>
                 <div className="lbgap" aria-hidden="true">···</div>
-                <Row r={{ rank: me.rank, x: me.x, xp: me.xp, credit: me.credit, invites: me.invites }} you />
+                <Row r={{ rank: me.rank, x: me.x, xp: me.xp, credit: me.credit, invites: me.invites, wallet: me.walletVerified }} you />
               </>
             )}
             {data?.total > 0 && <p className="lbtotal">{data.total.toLocaleString()} member{data.total === 1 ? '' : 's'} on the board</p>}
@@ -91,6 +91,7 @@ function Row({ r, you }) {
       <span role="cell" className="lbrank">{r.rank}</span>
       <span role="cell" className="lbname">
         <a href={`https://x.com/${r.x}`} target="_blank" rel="noopener noreferrer nofollow">@{r.x}</a>
+        {r.wallet && <span className="lbv" title="Wallet verified" aria-label="Wallet verified">✓</span>}
         {you && <em>you</em>}
       </span>
       <span role="cell" className="lbn lbinv">{r.invites}</span>

@@ -45,7 +45,7 @@ function newUser({ x, wallet, at, email }) {
 // With requireVerify, the invite only counts once the new person confirms their email.
 export function addSignup(state, { ref, x, wallet, at, email, referredBy, requireVerify = false }) {
   const u = state.users[ref]
-  if (u) { u.x = x; u.w = wallet; if (email) u.e = email; return { added: false } }
+  if (u) { if (u.w !== wallet) delete u.wv; u.x = x; u.w = wallet; if (email) u.e = email; return { added: false } }
   const lx = x.toLowerCase()
   const dup = Object.values(state.users).some(o => o.x.toLowerCase() === lx || (wallet && o.w === wallet))
   const nu = state.users[ref] = newUser({ x, wallet, at, email })
@@ -165,14 +165,14 @@ export function ranked(state) {
   for (const u of Object.values(state.users)) if (u.by && !u.cr && !u.dup) pending[u.by] = (pending[u.by] || 0) + 1
   return Object.entries(state.users)
     .filter(([, u]) => !u.dup)
-    .map(([ref, u]) => ({ ref, x: u.x, xp: xpOf(u), credit: creditOf(u), inv: u.inv, ci: u.ci, sb: u.sb || 0, streak: u.streak, last: u.last, at: u.at, v: Boolean(u.v), pend: pending[ref] || 0 }))
+    .map(([ref, u]) => ({ ref, x: u.x, xp: xpOf(u), credit: creditOf(u), inv: u.inv, ci: u.ci, sb: u.sb || 0, streak: u.streak, last: u.last, at: u.at, v: Boolean(u.v), wv: Boolean(u.wv), pend: pending[ref] || 0 }))
     .sort((a, b) => b.xp - a.xp || String(a.at).localeCompare(String(b.at)))
 }
 
 export function stats(u, rank) {
   return {
     x: u.x, xp: xpOf(u), credit: creditOf(u), tasks: u.t, invites: u.inv, checkins: u.ci, streakBonuses: u.sb || 0,
-    verified: Boolean(u.v), pendingInvites: u.pend || 0,
+    verified: Boolean(u.v), walletVerified: Boolean(u.wv), pendingInvites: u.pend || 0,
     // A streak only counts while the last check-in was today or yesterday.
     streak: u.last === today() || u.last === yesterday() ? u.streak : 0,
     checkedInToday: u.last === today(), rank: rank || null,

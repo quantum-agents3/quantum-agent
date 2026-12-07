@@ -6,6 +6,7 @@ import {
   refLink, shareTexts, postUrl, drawPass,
 } from '../referral.js'
 import { CREDIT, POINTS, STREAK_DAYS, checkIn, fetchBoard, untilReset, usd, xpChanged } from '../xp.js'
+import { hasWallet, metamaskLink, readWalletParam, short, verifyWallet } from '../wallet.js'
 import './join.css'
 
 // Result of the "Confirm my email" link (?verified=...), read once and removed from the URL.
@@ -30,6 +31,7 @@ const FOLLOW_URL = X_HANDLE ? `https://x.com/intent/follow?screen_name=${encodeU
 export default function Join() {
   const [pass, setPass] = useState(loadPass)
   const [verified] = useState(readVerified)
+  const [walletRef] = useState(readWalletParam)
   return (
     <section className="band pt0" id="join">
       <div className="wrap">
@@ -37,7 +39,13 @@ export default function Join() {
           <div className="glowball" aria-hidden="true" />
           <span className="tag">// early access</span>
           {verified && <p className={`jnotice${verified[1] ? ' bad' : ''}`} role="status">{verified[0]}</p>}
-          {pass ? (
+          {walletRef && (!pass || pass.ref !== walletRef) ? (
+            <>
+              <h2>Verify your <span className="grad">wallet</span>.</h2>
+              <p className="soft mt16">Sign a free message to prove the wallet you joined with is yours.</p>
+              <WalletCheck refCode={walletRef} standalone />
+            </>
+          ) : pass ? (
             <PassPanel pass={pass} onEdit={() => { clearPass(); setPass(null) }} />
           ) : (
             <>
@@ -90,7 +98,7 @@ function Tasks({ onDone }) {
 
       <Task n={2} done={done[1]} label="EVM wallet address" htmlFor="wallet">
         <input id="wallet" name="wallet" type="text" className="mono" required maxLength={42} autoComplete="off" spellCheck={false} autoCapitalize="off" placeholder="0x…" value={f.wallet} onChange={set('wallet')} />
-        <p className="jhint">Public address only (Ethereum, Base, Arbitrum and other EVM chains). We will never ask for your seed phrase or for you to sign anything.</p>
+        <p className="jhint">Public address only (Ethereum, Base, Arbitrum and other EVM chains). We will never ask for your seed phrase or to approve a transaction.</p>
       </Task>
 
       <Task n={3} done={done[2]} label={X_HANDLE ? `Follow @${X_HANDLE} on X` : 'Follow Quantum Agent on X'}>
@@ -277,7 +285,50 @@ function XpPanel({ pass, onEdit }) {
         <p className="jhint">To turn on daily check-ins on this device, <button type="button" className="jlink" onClick={onEdit}>fill in the tasks again</button>. Your XP and invites stay the same.</p>
       )}
       <p className={`ok${state.err ? ' bad' : ''}`} aria-live="polite">{state.msg}</p>
+      {me && <WalletCheck refCode={pass.ref} wallet={pass.wallet} verified={me.walletVerified} onVerified={() => setMe(m => ({ ...m, walletVerified: true }))} />}
       <a className="jboard" href="#leaderboard">See the leaderboard →</a>
+    </div>
+  )
+}
+
+// Optional wallet ownership check: sign a free message, no transaction.
+function WalletCheck({ refCode, wallet, verified, onVerified, standalone }) {
+  const [state, setState] = useState({ busy: false, msg: '', err: false, done: false })
+  const [inWallet] = useState(hasWallet)
+  const done = verified || state.done
+
+  const run = async () => {
+    setState({ busy: true, msg: '', err: false, done: false })
+    const r = await verifyWallet(refCode)
+    if (r.ok) {
+      setState({ busy: false, msg: r.already ? 'This wallet is already verified.' : 'Wallet verified. Thanks!', err: false, done: true })
+      onVerified?.()
+      xpChanged()
+    } else setState({ busy: false, msg: r.error, err: true, done: false })
+  }
+
+  if (done) {
+    return standalone
+      ? <p className="jwallet ok-line solo"><span className="jwv">✓</span> Wallet verified. You can close this page.</p>
+      : <p className="jwallet ok-line"><span className="jwv">✓</span> Wallet {short(wallet)} verified</p>
+  }
+  return (
+    <div className={`jwallet${standalone ? ' solo' : ''}`}>
+      {!standalone && (
+        <div>
+          <b>Verify your wallet</b>
+          <p>Sign a free message to prove {wallet ? short(wallet) : 'your wallet'} is yours. Verified members get a ✓ on the leaderboard. No transaction, no gas.</p>
+        </div>
+      )}
+      {inWallet ? (
+        <button type="button" className="btn sm jwbtn" onClick={run} disabled={state.busy}>{state.busy ? 'Check your wallet…' : 'Verify with wallet'}</button>
+      ) : (
+        <div className="jwopts">
+          <a className="btn sm jwbtn" href={metamaskLink(refCode)}>Open in MetaMask</a>
+          <span>or open this page in your wallet app's browser, or install a browser wallet.</span>
+        </div>
+      )}
+      {!done && <p className={`ok${state.err ? ' bad' : ''}`} aria-live="polite">{state.msg}</p>}
     </div>
   )
 }

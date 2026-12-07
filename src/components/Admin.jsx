@@ -83,6 +83,7 @@ const FILTERS = [
   ['live', 'Active'],
   ['unconfirmed', 'Not confirmed'],
   ['inviters', 'Inviters'],
+  ['wallet', 'Wallet verified'],
   ['fake', 'Marked fake'],
 ]
 
@@ -100,6 +101,7 @@ function Dashboard({ data, pw, reload, busy, err }) {
       if (filter === 'fake' && !m.fake) return false
       if (filter === 'unconfirmed' && (m.confirmed || m.fake)) return false
       if (filter === 'inviters' && !(m.invites || m.pending)) return false
+      if (filter === 'wallet' && !m.walletVerified) return false
       if (!t) return true
       return [m.x, m.email, m.wallet, m.ref, m.referredBy?.x].some(v => v && String(v).toLowerCase().includes(t))
     })
@@ -136,7 +138,7 @@ function Dashboard({ data, pw, reload, busy, err }) {
     ['Invites counted', s.invites.toLocaleString(), s.pendingInvites ? `${s.pendingInvites} waiting` : 'none waiting'],
     ['Credit issued', usd(s.credit), 'provisional, not cash'],
     ['Check-ins today', s.checkinsToday.toLocaleString(), 'UTC day'],
-    ['Total XP', s.xp.toLocaleString(), 'all active members'],
+    ['Wallets verified', (s.walletsVerified || 0).toLocaleString(), `of ${s.members} · ${s.xp.toLocaleString()} XP total`],
   ]
 
   return (
@@ -182,7 +184,7 @@ function Dashboard({ data, pw, reload, busy, err }) {
               <tr key={m.ref} className={m.fake ? 'fake' : ''}>
                 <td><a href={`https://x.com/${m.x}`} target="_blank" rel="noopener noreferrer nofollow">@{m.x}</a><small>{m.ref.toUpperCase()}</small></td>
                 <td className="mono">{m.email || '—'}</td>
-                <td className="mono" title={m.wallet || ''}>{short(m.wallet)}</td>
+                <td className="mono" title={m.wallet || ''}>{short(m.wallet)}{m.walletVerified && <span className="wv" title="Signed with this wallet">✓</span>}</td>
                 <td>{m.referredBy ? <>@{m.referredBy.x || m.referredBy.ref}<small>{m.referredBy.counted ? 'counted' : 'waiting'}</small></> : '—'}</td>
                 <td className="n">{m.invites}{m.pending > 0 && <small>+{m.pending}</small>}</td>
                 <td className="n">{m.xp.toLocaleString()}</td>
