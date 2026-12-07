@@ -4,12 +4,12 @@ import { addSignup, claimEmail, CREDIT, keyFor, mutate, XP } from './_xp.js'
 import { emailOn, sendWelcome, verifyToken } from './_email.js'
 import { isDisposable } from './_disposable.js'
 import { hit } from './_ratelimit.js'
+import { chainOf, normWallet } from './_chains.js'
 
 // Waitlist signups. Each email is stored once per list as a private JSON blob,
 // named by a hash of the address so a repeat signup overwrites instead of duplicating.
 const LISTS = new Set(['early-access', 'card'])
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,189}\.[^\s@]{2,63}$/
-const WALLET = /^0x[0-9a-fA-F]{40}$/
 const X_USER = /^[A-Za-z0-9_]{1,15}$/
 const REF = /^[a-hjkmnp-z2-9]{8}$/
 const REF_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -54,15 +54,16 @@ export async function POST(request) {
   // Early access also asks for a wallet, an X username and a follow on X.
   let extra = {}
   if (list === 'early-access') {
-    const wallet = String(data.wallet || '').trim()
+    const wallet = normWallet(data.wallet)
     const x = cleanX(data.x)
-    if (!WALLET.test(wallet)) return json(400, { ok: false, error: 'Please enter a valid EVM wallet address (0x followed by 40 characters).' })
+    if (!wallet) return json(400, { ok: false, error: 'Please enter a valid EVM (0x…) or Solana wallet address.' })
     if (!X_USER.test(x)) return json(400, { ok: false, error: 'Please enter a valid X username.' })
     if (data.followed !== true) return json(400, { ok: false, error: 'Please follow us on X first (task 3).' })
     const ref = refCode(email)
     const by = String(data.ref || '').toLowerCase()
     extra = {
-      wallet: wallet.toLowerCase(),
+      wallet,
+      wallet_chain: chainOf(wallet),
       x,
       followed_x: true,
       ref,

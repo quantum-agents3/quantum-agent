@@ -1,3 +1,4 @@
+import { chainOf } from './_chains.js'
 import { adminPassword, authorized, slow } from './_auth.js'
 import { get, list } from '@vercel/blob'
 import { creditOf, readState, xpOf } from './_xp.js'
@@ -8,7 +9,7 @@ import { creditOf, readState, xpOf } from './_xp.js'
 // Add ?list=early-access or ?list=card to export one list only.
 
 const LISTS = new Set(['early-access', 'card'])
-const COLUMNS = ['email', 'list', 'signed_up_at', 'country', 'page', 'wallet', 'x_username', 'followed_x', 'ref_code', 'referred_by', 'referrals', 'xp', 'credit_usd', 'checkins', 'streak', 'streak_bonuses', 'last_checkin', 'duplicate', 'email_confirmed', 'invite_counted', 'wallet_verified']
+const COLUMNS = ['email', 'list', 'signed_up_at', 'country', 'page', 'wallet', 'wallet_chain', 'x_username', 'followed_x', 'ref_code', 'referred_by', 'referrals', 'xp', 'credit_usd', 'checkins', 'streak', 'streak_bonuses', 'last_checkin', 'duplicate', 'email_confirmed', 'invite_counted', 'wallet_verified']
 
 const text = (status, body, headers = {}) =>
   new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', ...headers } })
@@ -65,7 +66,7 @@ export async function GET(request) {
   for (const r of records) {
     rows.push([
       r.email, r.list, r.at, r.country, r.page,
-      r.wallet, r.x, r.followed_x ? 'clicked' : '', r.ref, r.referred_by,
+      r.wallet, r.wallet ? r.wallet_chain || chainOf(r.wallet) : '', r.x, r.followed_x ? 'clicked' : '', r.ref, r.referred_by,
       r.ref ? counts[r.ref] || 0 : '',
       ...(users[r.ref] ? [xpOf(users[r.ref]), creditOf(users[r.ref]), users[r.ref].ci, users[r.ref].streak, users[r.ref].sb || 0, users[r.ref].last, users[r.ref].dup ? 'yes' : '', users[r.ref].v ? 'yes' : '', users[r.ref].by ? (users[r.ref].cr ? 'yes' : 'pending') : '', users[r.ref].wv ? 'yes' : ''] : ['', '', '', '', '', '', '', '', '', '']),
     ].map(cell).join(','))

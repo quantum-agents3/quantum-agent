@@ -1,5 +1,6 @@
 import { CREDIT, XP, mutate, readState } from './_xp.js'
-import { recoverAddress, walletMessage } from './_wallet.js'
+import { chainOf } from './_chains.js'
+import { walletMessage, walletSigned } from './_wallet.js'
 
 // Wallet ownership check for early access members.
 // GET  ?ref=code              -> { message, wallet, verified }  (the text to sign)
@@ -17,7 +18,7 @@ export async function GET(request) {
   try {
     const u = (await readState()).users[ref]
     if (!u?.w) return json(404, { ok: false, error: 'Member not found.' })
-    return json(200, { ok: true, wallet: u.w, verified: Boolean(u.wv), message: walletMessage(u.w, ref) })
+    return json(200, { ok: true, wallet: u.w, chain: chainOf(u.w), verified: Boolean(u.wv), message: walletMessage(u.w, ref) })
   } catch (e) {
     console.error('wallet read failed', e?.message)
     return json(502, { ok: false, error: 'Could not load. Please try again.' })
@@ -37,11 +38,11 @@ export async function POST(request) {
     const r = await mutate(state => {
       const u = state.users[ref]
       if (!u?.w) return { result: { status: 404, error: 'Member not found.' }, write: false }
-      const signer = recoverAddress(walletMessage(u.w, ref), data.signature)
-      if (!signer) return { result: { status: 400, error: 'That signature is not valid. Please try again.' }, write: false }
-      if (signer !== u.w) {
-        return { result: { status: 400, error: `This was signed by ${signer.slice(0, 6)}…${signer.slice(-4)}, not your wallet ${u.w.slice(0, 6)}…${u.w.slice(-4)}. Switch accounts in your wallet and try again.` }, write: false }
+      const check = walletSigned(u.w, walletMessage(u.w, ref), data.signature)
+      if (!check.ok && check.signer) {
+        return { result: { status: 400, error: `This was signed by ${check.signer.slice(0, 6)}…${check.signer.slice(-4)}, not your wallet ${u.w.slice(0, 6)}…${u.w.slice(-4)}. Switch accounts in your wallet and try again.` }, write: false }
       }
+      if (!check.ok) return { result: { status: 400, error: 'That signature is not valid for your wallet. Please try again.' }, write: false }
       if (u.wv) return { result: { already: true }, write: false }
       u.wv = true
       return { result: {} }

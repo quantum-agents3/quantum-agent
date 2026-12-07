@@ -184,7 +184,7 @@ function Dashboard({ data, pw, reload, busy, err }) {
               <tr key={m.ref} className={m.fake ? 'fake' : ''}>
                 <td><a href={`https://x.com/${m.x}`} target="_blank" rel="noopener noreferrer nofollow">@{m.x}</a><small>{m.ref.toUpperCase()}</small></td>
                 <td className="mono">{m.email || '—'}</td>
-                <td className="mono" title={m.wallet || ''}>{short(m.wallet)}{m.walletVerified && <span className="wv" title="Signed with this wallet">✓</span>}</td>
+                <td className="mono" title={m.wallet || ''}>{short(m.wallet)}{m.walletVerified && <span className="wv" title="Signed with this wallet">✓</span>}{m.wallet && !m.wallet.startsWith('0x') && <small>Solana</small>}</td>
                 <td>{m.referredBy ? <>@{m.referredBy.x || m.referredBy.ref}<small>{m.referredBy.counted ? 'counted' : 'waiting'}</small></> : '—'}</td>
                 <td className="n">{m.invites}{m.pending > 0 && <small>+{m.pending}</small>}</td>
                 <td className="n">{m.xp.toLocaleString()}</td>

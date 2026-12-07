@@ -160,3 +160,10 @@ p.jwallet.ok-line{display:block;padding:12px 16px;margin:0;border-style:solid;bo
 p.jwallet.ok-line.solo{margin:22px auto 0;max-width:460px}
 .jwallet b .jplus{margin-left:8px;padding:2px 9px;border-radius:99px;background:rgba(138,107,255,.14);color:#b9a8ff;font:600 12px var(--mono);vertical-align:1px}
 [data-theme=light] .jwallet b .jplus{color:#5a3fd6}
+.jwlinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.jwallet.solo .jwlinks{justify-content:center}
+.jchain{display:inline-block;margin-right:4px;padding:1px 8px;border-radius:99px;font:600 11px var(--mono);color:var(--cyan);border:1px solid rgba(77,243,255,.35);background:rgba(77,243,255,.06)}
+.jchain.sol{color:#c9a7ff;border-color:rgba(153,69,255,.45);background:rgba(153,69,255,.1)}
+[data-theme=light] .jchain{color:#0a7f8f}
+[data-theme=light] .jchain.sol{color:#7a3fd6}
+@media(max-width:560px){.jwlinks{justify-content:flex-start}}

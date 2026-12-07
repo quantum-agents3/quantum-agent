@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { signup } from '../signup.js'
 import { X_HANDLE } from '../site.js'
 import {
-  EMAIL_OK, WALLET_OK, X_OK, cleanX, readReferrer, loadPass, savePass, clearPass,
+  EMAIL_OK, WALLET_OK, X_OK, chainOf, normWallet, cleanX, readReferrer, loadPass, savePass, clearPass,
   refLink, shareTexts, postUrl, drawPass,
 } from '../referral.js'
 import { CREDIT, POINTS, STREAK_DAYS, checkIn, fetchBoard, untilReset, usd, xpChanged } from '../xp.js'
-import { hasWallet, metamaskLink, readWalletParam, short, verifyWallet } from '../wallet.js'
+import { hasWallet, readWalletParam, short, verifyWallet, walletAppLinks } from '../wallet.js'
 import './join.css'
 
 // Result of the "Confirm my email" link (?verified=...), read once and removed from the URL.
@@ -74,14 +74,14 @@ function Tasks({ onDone }) {
     e.preventDefault()
     const missing = [
       [done[0], 'Enter a valid email address (task 1).'],
-      [done[1], 'Enter a valid EVM wallet address: 0x followed by 40 characters (task 2).'],
+      [done[1], 'Enter a valid wallet address: EVM (0x followed by 40 characters) or Solana (task 2).'],
       [done[2], 'Follow us on X first (task 3).'],
       [done[3], 'Enter your X username (task 4).'],
     ].find(([ok]) => !ok)
     if (missing) { setState({ busy: false, msg: missing[1], err: true }); return }
     setState({ busy: true, msg: '', err: false })
-    const r = await signup(e.currentTarget, 'early-access', { wallet: f.wallet.trim(), x: cleanX(f.x), followed: true, ref: referrer })
-    if (r.ok && r.ref) { onDone({ ref: r.ref, key: r.key, x: r.x || cleanX(f.x), wallet: f.wallet.trim().toLowerCase(), emailed: r.emailed }); xpChanged() }
+    const r = await signup(e.currentTarget, 'early-access', { wallet: normWallet(f.wallet), x: cleanX(f.x), followed: true, ref: referrer })
+    if (r.ok && r.ref) { onDone({ ref: r.ref, key: r.key, x: r.x || cleanX(f.x), wallet: normWallet(f.wallet), emailed: r.emailed }); xpChanged() }
     else if (r.ok) setState({ busy: false, msg: "You're on the list.", err: false })
     else setState({ busy: false, msg: r.error, err: true })
   }
@@ -96,9 +96,14 @@ function Tasks({ onDone }) {
         <input id="email" name="email" type="email" required maxLength={254} autoComplete="email" placeholder="name@company.com" value={f.email} onChange={set('email')} />
       </Task>
 
-      <Task n={2} done={done[1]} label="EVM wallet address" htmlFor="wallet">
-        <input id="wallet" name="wallet" type="text" className="mono" required maxLength={42} autoComplete="off" spellCheck={false} autoCapitalize="off" placeholder="0x…" value={f.wallet} onChange={set('wallet')} />
-        <p className="jhint">Public address only (Ethereum, Base, Arbitrum and other EVM chains). We will never ask for your seed phrase or to approve a transaction.</p>
+      <Task n={2} done={done[1]} label="Wallet address (EVM or Solana)" htmlFor="wallet">
+        <input id="wallet" name="wallet" type="text" className="mono" required maxLength={44} autoComplete="off" spellCheck={false} autoCapitalize="off" placeholder="0x… or Solana address" value={f.wallet} onChange={set('wallet')} />
+        <p className="jhint">
+          {chainOf(f.wallet) === 'evm' ? <><span className="jchain">EVM</span> Ethereum, Base, Arbitrum and other EVM chains. </>
+            : chainOf(f.wallet) === 'solana' ? <><span className="jchain sol">Solana</span> Phantom, Solflare and other Solana wallets. </>
+              : 'An EVM address (Ethereum, Base, Arbitrum…) or a Solana address. '}
+          Public address only. We will never ask for your seed phrase or to approve a transaction.
+        </p>
       </Task>
 
       <Task n={3} done={done[2]} label={X_HANDLE ? `Follow @${X_HANDLE} on X` : 'Follow Quantum Agent on X'}>
@@ -294,7 +299,7 @@ function XpPanel({ pass, onEdit }) {
 // Optional wallet ownership check: sign a free message, no transaction.
 function WalletCheck({ refCode, wallet, verified, onVerified, standalone }) {
   const [state, setState] = useState({ busy: false, msg: '', err: false, done: false })
-  const [inWallet] = useState(hasWallet)
+  const [inWallet] = useState(() => hasWallet(wallet))
   const done = verified || state.done
 
   const run = async () => {
@@ -324,7 +329,9 @@ function WalletCheck({ refCode, wallet, verified, onVerified, standalone }) {
         <button type="button" className="btn sm jwbtn" onClick={run} disabled={state.busy}>{state.busy ? 'Check your wallet…' : 'Verify with wallet'}</button>
       ) : (
         <div className="jwopts">
-          <a className="btn sm jwbtn" href={metamaskLink(refCode)}>Open in MetaMask</a>
+          <div className="jwlinks">
+            {walletAppLinks(refCode, wallet).map(([name, href]) => <a key={name} className="btn sm jwbtn" href={href}>Open in {name}</a>)}
+          </div>
           <span>or open this page in your wallet app's browser, or install a browser wallet.</span>
         </div>
       )}

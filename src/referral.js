@@ -1,8 +1,11 @@
 import qrcode from 'qrcode-generator'
 import { X_HANDLE } from './site.js'
+import { chainOf, normWallet } from '../api/_chains.js'
+
+export { chainOf, normWallet }
 
 export const EMAIL_OK = v => /^[^\s@]{1,64}@[^\s@]{1,189}\.[^\s@]{2,63}$/.test(v.trim())
-export const WALLET_OK = v => /^0x[0-9a-fA-F]{40}$/.test(v.trim())
+export const WALLET_OK = v => chainOf(v) !== null
 export const cleanX = v => String(v || '').trim()
   .replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0]
 export const X_OK = v => /^[A-Za-z0-9_]{1,15}$/.test(cleanX(v))

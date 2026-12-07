@@ -15,7 +15,7 @@ const SECTIONS = [
     </ul>
     <p>For early access we also store:</p>
     <ul>
-      <li>the public EVM wallet address you give us;</li>
+      <li>the public wallet address you give us (an EVM address such as Ethereum or Base, or a Solana address);</li>
       <li>your X username, and that you opened our X follow link (we cannot see whether you actually followed);</li>
       <li>your invite code, and the invite code of whoever referred you, if anyone;</li>
       <li>your XP, your Quantum Credit balance, how many people you invited, and the days you checked in.</li>
