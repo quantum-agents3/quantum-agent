@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { SUPPLY, TRAIT_LABEL, TRAIT_ORDER, collection, traitCounts } from '../art/ape.js'
-import { Ape, fmt } from '../ui.jsx'
+import { Ape, OpenSeaLink, fmt } from '../ui.jsx'
+import { opensea } from '../chain.js'
 
 const PAGE = 48
 const FILTERS = TRAIT_ORDER
@@ -30,6 +31,7 @@ export default function Gallery({ data }) {
       <header className="page-head">
         <p className="eyebrow">04 · Gallery</p>
         <h2>All 1,997 apes</h2>
+        <OpenSeaLink href={opensea} className="os-inline">Trade on OpenSea</OpenSeaLink>
         <p className="muted">
           Every ape is generated from the same open code. {data.revealed
             ? 'Numbers below are art numbers; your token shows its art in Stake.'

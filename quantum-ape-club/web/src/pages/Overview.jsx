@@ -1,5 +1,5 @@
-import { deployed } from '../chain.js'
-import { Ape, Bar, Panel, Stat, fmt, fmtEth, fmtToken, useIds } from '../ui.jsx'
+import { deployed, opensea } from '../chain.js'
+import { Ape, Bar, OpenSeaLink, Panel, Stat, fmt, fmtEth, fmtToken, useIds } from '../ui.jsx'
 import { Psi, SuperpositionHero } from '../quantum.jsx'
 import { SUPPLY, traitCounts } from '../art/ape.js'
 
@@ -28,6 +28,7 @@ export default function Overview({ data, go }) {
           <div className="cta">
             <button className="btn btn-lg" onClick={() => go('mint')}>Mint now</button>
             <button className="btn btn-lg btn-ghost" onClick={() => go('stake')}>Entangle & farm</button>
+            <OpenSeaLink href={opensea} className="btn btn-lg btn-ghost os-btn">OpenSea</OpenSeaLink>
           </div>
           <Psi className="hero-psi" />
         </div>

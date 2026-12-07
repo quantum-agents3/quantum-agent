@@ -496,3 +496,15 @@ p { margin: 0 0 10px; }
 .pass-checks .no { color: var(--down); }
 .pass-checks span { color: var(--muted); }
 .pass .link { margin-top: 6px; }
+
+/* OpenSea */
+.os-logo { flex: none; display: block; }
+.os-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+.os-link .os-arrow { opacity: .55; font-size: 12px; }
+.os-side { padding: 10px 12px; border: var(--b); border-radius: 10px; font-weight: 600; font-size: 14px; transition: border-color .15s, background .15s; }
+.os-side:hover { border-color: #2081E2; background: rgba(32,129,226,.06); }
+.os-btn:hover { border-color: #2081E2; color: #2081E2; }
+.os-inline { margin: 4px 0 10px; font-weight: 600; color: #2081E2; }
+.os-inline:hover { text-decoration: underline; }
+.foot-r { display: inline-flex; gap: 14px; flex-wrap: wrap; }
+.foot-r a { color: #2081E2; text-decoration: none; font-weight: 600; }

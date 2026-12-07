@@ -29,6 +29,8 @@ export const chain = defineChain({
 })
 
 export const explorer = cfg.explorer
+/** Collection page on OpenSea (mainnet only). */
+export const opensea = CHAIN_ID === 4663 ? 'https://opensea.io/collection/quantum-ape-club-240342716' : null
 export const addresses = deployments[CHAIN_ID] || null
 export const deployed = Boolean(addresses)
 
