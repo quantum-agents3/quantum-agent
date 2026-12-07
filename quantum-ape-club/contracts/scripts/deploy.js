@@ -47,6 +47,8 @@ async function main() {
   console.log("QapeToken     ", await token.getAddress());
 
   await (await staking.setRewardToken(await token.getAddress())).wait();
+  // transfers start paused; the staking vault stays usable
+  await (await nft.setTransferExempt(await staking.getAddress(), true)).wait();
 
   if (process.env.PASS_SIGNER) {
     await (await nft.setPassSigner(process.env.PASS_SIGNER)).wait();
@@ -71,6 +73,7 @@ async function main() {
   fs.writeFileSync(file, JSON.stringify(all, null, 2) + "\n");
   console.log(`Saved addresses to ${path.relative(process.cwd(), file)}`);
   console.log("Next: verify contracts, then nft.setMintOpen(true) when ready.");
+  console.log("Transfers are paused: nft.setTransfersPaused(false) to allow trading.");
 }
 
 main().catch((e) => {

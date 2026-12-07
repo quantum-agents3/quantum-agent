@@ -56,6 +56,13 @@ contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard, EIP71
     address public passSigner;
     /// @notice Wallets that already used their free mint.
     mapping(address => bool) public freeClaimed;
+    /// @notice While true, apes can only move to or from an exempt address (the
+    ///         staking vault), so they can be minted and staked but not traded.
+    bool public transfersPaused = true;
+    /// @notice Once set, transfers can never be paused again.
+    bool public transfersOpenForever;
+    mapping(address => bool) public transferExempt;
+
     bytes32 private constant PASS_TYPEHASH = keccak256("FreeMintPass(address wallet,uint256 deadline)");
 
     string private _baseTokenURI;
@@ -66,6 +73,9 @@ contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard, EIP71
     event FallbackPriceSet(uint256 priceWei);
     event PassSignerSet(address signer);
     event FreeClaimed(address indexed wallet);
+    event TransfersPaused(bool paused);
+    event TransfersOpenForever();
+    event TransferExemptSet(address indexed account, bool exempt);
     event Revealed(string baseURI);
     event MetadataFrozen();
     /// @dev EIP-4906: tells marketplaces to refresh metadata.
@@ -86,6 +96,8 @@ contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard, EIP71
     error AlreadyClaimed();
     error PassExpired();
     error BadPass();
+    error TransfersArePaused();
+    error OpenForever();
 
     constructor(
         address initialOwner,
@@ -206,6 +218,15 @@ contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard, EIP71
         return string.concat(_baseTokenURI, tokenId.toString(), ".json");
     }
 
+    /// @dev Every mint, transfer and burn passes through here.
+    function _update(address to, uint256 tokenId, address auth) internal override returns (address) {
+        if (transfersPaused) {
+            address from = _ownerOf(tokenId);
+            if (from != address(0) && !transferExempt[from] && !transferExempt[to]) revert TransfersArePaused();
+        }
+        return super._update(to, tokenId, auth);
+    }
+
     function supportsInterface(bytes4 id) public view override(ERC721, ERC2981) returns (bool) {
         return id == bytes4(0x49064906) || super.supportsInterface(id);
     }
@@ -222,6 +243,27 @@ contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard, EIP71
         priceFeed = IPriceFeed(feed);
         maxPriceAge = maxAge;
         emit PriceFeedSet(feed, maxAge);
+    }
+
+    /// @notice Pause or resume wallet-to-wallet transfers (trading).
+    function setTransfersPaused(bool paused) external onlyOwner {
+        if (paused && transfersOpenForever) revert OpenForever();
+        transfersPaused = paused;
+        emit TransfersPaused(paused);
+    }
+
+    /// @notice Resume transfers and give up the power to pause them again.
+    function openTransfersForever() external onlyOwner {
+        transfersPaused = false;
+        transfersOpenForever = true;
+        emit TransfersPaused(false);
+        emit TransfersOpenForever();
+    }
+
+    /// @notice Addresses apes may move to or from while transfers are paused (the staking vault).
+    function setTransferExempt(address account, bool exempt) external onlyOwner {
+        transferExempt[account] = exempt;
+        emit TransferExemptSet(account, exempt);
     }
 
     /// @notice Set who signs free-mint passes; address(0) turns free mints off.

@@ -18,6 +18,7 @@ async function deploy() {
     await staking.getAddress(), lp.address, community.address
   );
   await staking.setRewardToken(await token.getAddress());
+  await nft.setTransferExempt(await staking.getAddress(), true);
   await nft.setMintOpen(true);
   await nft.setPassSigner(signer.address);
   const pass = async (wallet, deadline, by = signer) => by.signTypedData(
@@ -143,6 +144,37 @@ describe("QuantumApeClub mint", () => {
     await expect(nft.withdraw(owner.address)).to.changeEtherBalance(owner, 3n * UNIT);
     const [, royalty] = await nft.royaltyInfo(1, 10000);
     expect(royalty).to.equal(500);
+  });
+});
+
+describe("QuantumApeClub transfer pause", () => {
+  it("starts paused: no wallet-to-wallet transfers, but staking works", async () => {
+    const { nft, staking, alice, bob } = await loadFixture(deploy);
+    expect(await nft.transfersPaused()).to.equal(true);
+    await nft.connect(alice).mint(2, { value: 2n * UNIT });
+    await expect(nft.connect(alice).transferFrom(alice.address, bob.address, 1)).to.be.revertedWithCustomError(nft, "TransfersArePaused");
+    await nft.connect(alice).approve(bob.address, 1);
+    await expect(nft.connect(bob).transferFrom(alice.address, bob.address, 1)).to.be.revertedWithCustomError(nft, "TransfersArePaused");
+    await nft.connect(alice).setApprovalForAll(await staking.getAddress(), true);
+    await staking.start(YEAR);
+    await staking.connect(alice).stake([1, 2]);
+    await staking.connect(alice).unstake([1]);
+    expect(await nft.ownerOf(1)).to.equal(alice.address);
+  });
+
+  it("owner resumes and re-pauses; openTransfersForever is final", async () => {
+    const { nft, alice, bob } = await loadFixture(deploy);
+    await nft.connect(alice).mint(1, { value: UNIT });
+    await expect(nft.connect(alice).setTransfersPaused(false)).to.be.revertedWithCustomError(nft, "OwnableUnauthorizedAccount");
+    await nft.setTransfersPaused(false);
+    await nft.connect(alice).transferFrom(alice.address, bob.address, 1);
+    expect(await nft.ownerOf(1)).to.equal(bob.address);
+    await nft.setTransfersPaused(true);
+    await expect(nft.connect(bob).transferFrom(bob.address, alice.address, 1)).to.be.revertedWithCustomError(nft, "TransfersArePaused");
+    await nft.openTransfersForever();
+    await expect(nft.setTransfersPaused(true)).to.be.revertedWithCustomError(nft, "OpenForever");
+    await nft.connect(bob).transferFrom(bob.address, alice.address, 1);
+    expect(await nft.ownerOf(1)).to.equal(alice.address);
   });
 });
 
