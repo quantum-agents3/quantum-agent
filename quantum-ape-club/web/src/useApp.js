@@ -1,37 +1,107 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { addresses, client, deployed, ensureChain, injected, nftAbi, stakingAbi, tokenAbi } from './chain.js'
+import { getAddress } from 'viem'
+import { CHAIN_HEX, addresses, chain, client, deployed, discoverWallets, ensureChain, nftAbi, setActiveProvider, stakingAbi, tokenAbi } from './chain.js'
 
 const ZERO = '0x0000000000000000000000000000000000000000'
 
-/** Wallet connection through the browser's injected wallet. */
+const KEY = 'qac.wallet'
+const remembered = () => { try { return localStorage.getItem(KEY) } catch { return null } }
+const remember = (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY) } catch { /* private mode */ } }
+
+/**
+ * Wallet connection. Finds wallets (EIP-6963), connects the one picked, keeps it on our
+ * chain, and remembers it so a reload reconnects silently. Disconnect forgets it.
+ */
 export function useWallet() {
+  const [wallets, setWallets] = useState([])
+  const [picked, setPicked] = useState(null) // { info, provider }
   const [account, setAccount] = useState(null)
+  const [chainId, setChainId] = useState(null)
+  const [status, setStatus] = useState('idle') // idle | connecting | switching
   const [error, setError] = useState('')
+  const [open, setOpen] = useState(false)
 
+  useEffect(() => discoverWallets(setWallets), [])
+
+  // silent reconnect to the wallet used last time (never after a disconnect)
+  const tried = useRef(false)
   useEffect(() => {
-    const eth = injected()
-    if (!eth) return
-    eth.request({ method: 'eth_accounts' }).then((a) => setAccount(a[0] || null)).catch(() => {})
-    const onAcc = (a) => setAccount(a[0] || null)
-    eth.on?.('accountsChanged', onAcc)
-    return () => eth.removeListener?.('accountsChanged', onAcc)
-  }, [])
+    const id = remembered()
+    if (tried.current || !id || !wallets.length) return
+    const w = wallets.find((x) => (x.info.rdns || x.info.uuid) === id)
+    if (!w) return
+    tried.current = true
+    w.provider.request({ method: 'eth_accounts' }).then(async (a) => {
+      if (!a?.[0]) return
+      setActiveProvider(w.provider)
+      setPicked(w)
+      setAccount(getAddress(a[0]))
+      setChainId(await w.provider.request({ method: 'eth_chainId' }).catch(() => null))
+    }).catch(() => {})
+  }, [wallets])
 
-  const connect = useCallback(async () => {
-    setError('')
-    const eth = injected()
-    if (!eth) { setError('No wallet found. Install MetaMask or Rabby, or open this page in your wallet app.'); return }
-    try {
-      const a = await eth.request({ method: 'eth_requestAccounts' })
-      await ensureChain()
-      setAccount(a[0] || null)
-    } catch (e) {
-      setError(e?.code === 4001 ? 'Connection rejected.' : e?.message || 'Could not connect.')
+  // follow account and network changes inside the wallet
+  useEffect(() => {
+    const eth = picked?.provider
+    if (!eth?.on) return
+    const onAcc = (a) => {
+      if (a?.[0]) setAccount(getAddress(a[0]))
+      else { setAccount(null); setPicked(null); remember(null) }
     }
+    const onChain = (c) => setChainId(typeof c === 'number' ? '0x' + c.toString(16) : String(c).toLowerCase())
+    eth.on('accountsChanged', onAcc)
+    eth.on('chainChanged', onChain)
+    return () => { eth.removeListener?.('accountsChanged', onAcc); eth.removeListener?.('chainChanged', onChain) }
+  }, [picked])
+
+  const switchChain = useCallback(async () => {
+    const eth = picked?.provider
+    if (!eth) return false
+    setStatus('switching'); setError('')
+    try {
+      await ensureChain(eth)
+      setChainId(await eth.request({ method: 'eth_chainId' }))
+      return true
+    } catch (e) {
+      setError(e?.code === 4001 ? `Switch to ${chain.name} in your wallet to continue.` : e?.message || 'Could not switch network.')
+      return false
+    } finally { setStatus('idle') }
+  }, [picked])
+
+  const connectWith = useCallback(async (w) => {
+    setError(''); setStatus('connecting')
+    try {
+      const a = await w.provider.request({ method: 'eth_requestAccounts' })
+      if (!a?.[0]) throw new Error('No account returned.')
+      setActiveProvider(w.provider)
+      setPicked(w)
+      setAccount(getAddress(a[0]))
+      remember(w.info.rdns || w.info.uuid)
+      setStatus('switching')
+      try { await ensureChain(w.provider) } catch (e) {
+        setError(e?.code === 4001 ? `Connected. Switch to ${chain.name} to mint and stake.` : e?.message || 'Could not switch network.')
+      }
+      setChainId(await w.provider.request({ method: 'eth_chainId' }).catch(() => null))
+    } catch (e) {
+      setError(e?.code === 4001 ? 'Connection rejected in the wallet.' : e?.code === -32002 ? 'Your wallet already has a request open. Check the wallet window.' : e?.message || 'Could not connect.')
+    } finally { setStatus('idle') }
   }, [])
 
-  const disconnect = useCallback(() => setAccount(null), [])
-  return { account, connect, disconnect, error }
+  const disconnect = useCallback(async () => {
+    const eth = picked?.provider
+    remember(null)
+    setAccount(null); setPicked(null); setChainId(null); setActiveProvider(null); setError('')
+    // wallets that support it drop the site's permission too, so the next connect asks again
+    try { await eth?.request({ method: 'wallet_revokePermissions', params: [{ eth_accounts: {} }] }) } catch { /* not supported */ }
+  }, [picked])
+
+  return {
+    wallets, wallet: picked, account, chainId, status, error, open,
+    wrongChain: Boolean(account && chainId && chainId.toLowerCase() !== CHAIN_HEX),
+    connect: () => { setError(''); setOpen(true) },
+    close: () => setOpen(false),
+    connectWith, switchChain, disconnect,
+  }
 }
 
 /** Live collection + user state, polled every 12s and refreshed on demand. */

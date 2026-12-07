@@ -9,6 +9,7 @@ import Stake from './pages/Stake.jsx'
 import Gallery from './pages/Gallery.jsx'
 import Tokenomics from './pages/Tokenomics.jsx'
 import Faq from './pages/Faq.jsx'
+import WalletModal from './WalletModal.jsx'
 
 const NAV = [
   ['overview', 'Overview', '01'],
@@ -29,7 +30,7 @@ export default function App() {
 
   // Send a contract write: simulate (readable errors), sign, wait, refresh.
   const send = useCallback(async (title, req, doneTitle) => {
-    if (!wallet.account) { await wallet.connect(); return false }
+    if (!wallet.account) { wallet.connect(); return false }
     setToast({ kind: 'pending', title, body: 'Confirm in your wallet…' })
     try {
       await ensureChain()
@@ -77,27 +78,36 @@ export default function App() {
             <div className="row"><span>Status</span><b className={deployed ? 'up' : ''}>{deployed ? (data.error ? 'RPC error' : 'Connected') : 'Pre-launch'}</b></div>
           </div>
           {wallet.account ? (
-            <div className="walletcard">
-              <div className="wc-top">
+            <div className={`walletcard${wallet.wrongChain ? ' wrong' : ''}`}>
+              <button className="wc-top" onClick={wallet.connect} aria-label="Open wallet">
                 <span className="wc-dot" />
                 <span className="mono">{short(wallet.account)}</span>
-                <button className="link" onClick={wallet.disconnect}>Disconnect</button>
-              </div>
+                <span className="wc-more mono">{wallet.wrongChain ? 'Wrong network' : 'Manage ›'}</span>
+              </button>
               <div className="wc-grid">
                 <div><span>ETH</span><b className="mono">{fmtEth(data.user?.eth)}</b></div>
                 <div><span>$QAPE</span><b className="mono">{fmtToken(data.user?.qape, 0)}</b></div>
                 <div><span>Apes</span><b className="mono">{data.user ? data.user.owned.length + data.user.staked.length : '—'}</b></div>
               </div>
+              <div className="wc-foot">
+                {explorer && <a href={`${explorer}/address/${wallet.account}`} target="_blank" rel="noreferrer">Explorer ↗</a>}
+                <button className="link" onClick={wallet.disconnect}>Disconnect</button>
+              </div>
             </div>
           ) : (
             <button className="btn btn-block" onClick={wallet.connect}>Connect wallet</button>
           )}
-          {wallet.error && <p className="err small">{wallet.error}</p>}
         </div>
       </aside>
 
       <main className="main">
         <Ticker data={data} />
+        {wallet.wrongChain && (
+          <div className="netbar">
+            <span><b>Wrong network.</b> Your wallet is on chain {parseInt(wallet.chainId, 16)}; Quantum Apes live on {chain.name}.</span>
+            <button className="btn btn-sm" disabled={wallet.status !== 'idle'} onClick={wallet.switchChain}>{wallet.status === 'switching' ? 'Switching…' : `Switch to ${chain.name}`}</button>
+          </div>
+        )}
         <div className="page" key={route}>
           <Page {...ctx} />
         </div>
@@ -106,6 +116,7 @@ export default function App() {
           <span>1997 apes · Robinhood Chain · Not financial advice</span>
         </footer>
       </main>
+      <WalletModal wallet={wallet} data={data} />
       <Toast toast={toast} onClose={() => setToast(null)} />
     </div>
   )

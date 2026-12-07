@@ -87,29 +87,64 @@ export function errorText(e) {
 
 // ---------------------------------------------------------------- wallet
 
-export const injected = () => (typeof window !== 'undefined' ? window.ethereum : undefined)
+export const CHAIN_HEX = '0x' + CHAIN_ID.toString(16)
+
+
+// The provider the user picked in the connect modal (EIP-6963), else window.ethereum.
+let active = null
+export const setActiveProvider = (p) => { active = p }
+export const injected = () => active || (typeof window !== 'undefined' ? window.ethereum : undefined)
 
 export function walletClient(account) {
   return createWalletClient({ account, chain, transport: custom(injected()) })
 }
 
-export async function ensureChain() {
-  const eth = injected()
-  const hex = '0x' + CHAIN_ID.toString(16)
-  if ((await eth.request({ method: 'eth_chainId' })) === hex) return
+/** Ask the wallet to move to our chain, adding it first if the wallet has never seen it. */
+export async function ensureChain(eth = injected()) {
+  if ((await eth.request({ method: 'eth_chainId' })) === CHAIN_HEX) return
   try {
-    await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] })
+    await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_HEX }] })
   } catch (e) {
-    if (e?.code !== 4902 && e?.data?.originalError?.code !== 4902) throw e
+    const code = e?.code ?? e?.data?.originalError?.code
+    const unknown = code === 4902 || /unrecognized|not been added|unknown chain|not supported/i.test(e?.message || '')
+    if (!unknown) throw e
     await eth.request({
       method: 'wallet_addEthereumChain',
       params: [{
-        chainId: hex,
+        chainId: CHAIN_HEX,
         chainName: chain.name,
         nativeCurrency: chain.nativeCurrency,
-        rpcUrls: [rpc],
+        rpcUrls: [cfg.rpc], // public RPC, never a private VITE_RPC_URL
         blockExplorerUrls: cfg.explorer ? [cfg.explorer] : undefined,
       }],
     })
   }
+}
+
+/** Ask the wallet to show $QAPE in its token list. */
+export async function watchQape() {
+  if (!addresses) return
+  await injected().request({
+    method: 'wallet_watchAsset',
+    params: { type: 'ERC20', options: { address: addresses.token, symbol: 'QAPE', decimals: 18 } },
+  })
+}
+
+/** Wallets announced through EIP-6963, plus a plain window.ethereum fallback. */
+export function discoverWallets(onChange) {
+  if (typeof window === 'undefined') return () => {}
+  const found = new Map()
+  const emit = () => {
+    const list = [...found.values()]
+    if (!list.length && window.ethereum) {
+      list.push({ info: { uuid: 'injected', name: window.ethereum.isRabby ? 'Rabby' : window.ethereum.isMetaMask ? 'MetaMask' : window.ethereum.isCoinbaseWallet ? 'Coinbase Wallet' : 'Browser wallet', rdns: 'injected', icon: '' }, provider: window.ethereum })
+    }
+    onChange(list)
+  }
+  const on = (e) => { found.set(e.detail.info.rdns || e.detail.info.uuid, e.detail); emit() }
+  window.addEventListener('eip6963:announceProvider', on)
+  window.dispatchEvent(new Event('eip6963:requestProvider'))
+  emit()
+  const t = setTimeout(emit, 400)
+  return () => { window.removeEventListener('eip6963:announceProvider', on); clearTimeout(t) }
 }
