@@ -69,6 +69,10 @@ cd art
 node generate.mjs            # out/images/1..1997.svg, out/hidden/, out/RARITY.md
 ```
 
+Each ape mixes pixel sizes on a 32×32 canvas: chunky 1 px for the silhouette, fur, hats and
+clothes; ½ px for the outline, eyes, mouths, seams, chains and smoke; ¼ px for catchlights,
+sparkles, stitches and grid lines.
+
 The art is open and deterministic, so token numbers are shuffled at reveal to stop people
 timing mints for rare apes:
 
