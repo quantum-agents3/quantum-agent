@@ -111,9 +111,9 @@ export default function Mint({ data, wallet, send }) {
 
           <table className="ticket">
             <tbody>
-              <tr><td>Free mint</td><td className="mono">{free} × 0 ETH</td><td className="mono">0</td></tr>
-              <tr><td>Paid mint</td><td className="mono">{paid} × {unit != null ? fmtEth(unit) : '$0.10'}</td><td className="mono">{total != null ? fmtEth(total) : '—'}</td></tr>
-              <tr className="total"><td>Total</td><td className="mono muted">≈ ${(paid * 0.1).toFixed(2)}</td><td className="mono">{total != null ? `${fmtEth(total)} ETH` : '—'}</td></tr>
+              <tr><td>Free mint<small className="mono">{free} × 0 ETH</small></td><td className="mono">0</td></tr>
+              <tr><td>Paid mint<small className="mono">{paid} × {unit != null ? fmtEth(unit) : '$0.10'}</small></td><td className="mono">{total != null ? fmtEth(total) : '—'}</td></tr>
+              <tr className="total"><td>Total<small className="mono">≈ ${(paid * 0.1).toFixed(2)}</small></td><td className="mono">{total != null ? `${fmtEth(total)} ETH` : '—'}</td></tr>
             </tbody>
           </table>
 

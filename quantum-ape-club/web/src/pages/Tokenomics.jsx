@@ -17,7 +17,7 @@ export default function Tokenomics({ data }) {
       </header>
 
       <div className="stats">
-        <Stat big label="Total supply" value="66,000,000" sub="$QAPE" />
+        <Stat big label="Total supply" value="66M" sub="66,000,000 $QAPE" />
         <Stat big label="Staking pool" value="36%" sub="23.76M $QAPE" />
         <Stat big label="Liquidity" value="4%" sub="2.64M $QAPE" />
         <Stat big label="Community" value="60%" sub="39.6M $QAPE" />
