@@ -3,6 +3,7 @@ import { put } from '@vercel/blob'
 import { addSignup, claimEmail, CREDIT, keyFor, mutate, XP } from './_xp.js'
 import { emailOn, sendWelcome, verifyToken } from './_email.js'
 import { isDisposable } from './_disposable.js'
+import { hit } from './_ratelimit.js'
 
 // Waitlist signups. Each email is stored once per list as a private JSON blob,
 // named by a hash of the address so a repeat signup overwrites instead of duplicating.
@@ -70,6 +71,13 @@ export async function POST(request) {
   }
 
   if (!process.env.BLOB_READ_WRITE_TOKEN) return json(503, { ok: false, error: 'Signups are not open yet. Please try again later.' })
+
+  const limit = await hit(request)
+  if (!limit.ok) {
+    const r = json(429, { ok: false, error: 'Too many signups from your network. Please try again a little later.' })
+    r.headers.set('retry-after', String(limit.retryAfter))
+    return r
+  }
 
   const id = createHash('sha256').update(email).digest('hex').slice(0, 32)
   const record = {

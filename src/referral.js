@@ -32,7 +32,7 @@ export function loadPass() {
 export function savePass(p) { try { localStorage.setItem(PASS_KEY, JSON.stringify(p)) } catch { /* ignore */ } }
 export function clearPass() { try { localStorage.removeItem(PASS_KEY) } catch { /* ignore */ } }
 
-export const refLink = ref => `${location.origin}/?ref=${ref}`
+export const refLink = ref => `${location.origin}/i/${ref}`
 
 // Ready-to-post texts for X. Each stays well under 280 characters with the link.
 export function shareTexts(ref) {

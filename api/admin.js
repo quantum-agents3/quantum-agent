@@ -1,6 +1,7 @@
 import { get, list } from '@vercel/blob'
 import { adminPassword, authorized, slow } from './_auth.js'
 import { emailOn } from './_email.js'
+import { cleanup } from './_ratelimit.js'
 import { creditOf, mutate, readState, setFake, today, xpOf } from './_xp.js'
 
 // Admin data for /admin: every early access member with their scores, and actions
@@ -53,6 +54,7 @@ export async function GET(request) {
   try {
     const state = await readState()
     await backfillEmails(state).catch(e => console.error('email backfill failed', e?.message))
+    await cleanup().catch(e => console.error('rate limit cleanup failed', e?.message))
     const users = state.users
     const d = today()
     const pending = {}

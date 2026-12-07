@@ -22,7 +22,7 @@ export function verifyTokenOk(ref, token) {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
 export function welcomeEmail({ x, ref, site, confirmUrl, credit }) {
-  const invite = `${site}/?ref=${ref}`
+  const invite = `${site}/i/${ref}`
   const code = `${ref.slice(0, 4)}-${ref.slice(4)}`.toUpperCase()
   const subject = confirmUrl ? `Confirm your email, @${x}: your Quantum Agent pass is ready` : `You're in, @${x}: your Quantum Agent pass is ready`
   const text = [
