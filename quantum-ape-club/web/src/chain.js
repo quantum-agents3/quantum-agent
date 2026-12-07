@@ -40,7 +40,11 @@ export const nftAbi = parseAbi([
   'function revealed() view returns (bool)',
   'function revealOffset() view returns (uint256)',
   'function unitPriceWei() view returns (uint256)',
-  'function quote(address wallet, uint256 quantity) view returns (uint256)',
+  'function quote(uint256 quantity) view returns (uint256)',
+  'function quoteWithPass(uint256 quantity) view returns (uint256)',
+  'function freeClaimed(address) view returns (bool)',
+  'function passSigner() view returns (address)',
+  'function mintWithPass(uint256 quantity, uint256 deadline, bytes signature) payable',
   'function mintedBy(address) view returns (uint256)',
   'function tokensOfOwner(address) view returns (uint256[])',
   'function isApprovedForAll(address owner, address operator) view returns (bool)',
@@ -48,6 +52,7 @@ export const nftAbi = parseAbi([
   'function mint(uint256 quantity) payable',
   'error MintClosed()', 'error ZeroQuantity()', 'error SoldOut()', 'error WalletLimit()',
   'error WrongPayment(uint256 required)', 'error BadPrice()', 'error StalePrice()', 'error NoContracts()',
+  'error FreeMintsOff()', 'error AlreadyClaimed()', 'error PassExpired()', 'error BadPass()',
 ])
 
 export const stakingAbi = parseAbi([
@@ -74,6 +79,10 @@ const ERRORS = {
   BadPrice: 'Price oracle unavailable. Try again shortly.',
   NoContracts: 'Mint from a regular wallet, not a contract.',
   NotStaker: 'You did not stake that ape.',
+  FreeMintsOff: 'Free mints are switched off right now. Paid mints still work.',
+  AlreadyClaimed: 'This wallet already claimed its free ape.',
+  PassExpired: 'Your free mint pass expired. Check eligibility again.',
+  BadPass: 'That free mint pass is not valid for this wallet.',
 }
 
 export function errorText(e) {

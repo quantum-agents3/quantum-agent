@@ -10,6 +10,7 @@
 //   FALLBACK_PRICE_WEI fixed price per paid mint, used only if PRICE_FEED is empty
 //   STAKING_DAYS       how long the staking pool streams (default 365)
 //   START_STAKING=1    start the reward stream right away
+//   PASS_SIGNER        address that signs free-mint passes (api/pass.js); unset = no free mints
 const fs = require("fs");
 const path = require("path");
 const { ethers, network } = require("hardhat");
@@ -46,6 +47,11 @@ async function main() {
   console.log("QapeToken     ", await token.getAddress());
 
   await (await staking.setRewardToken(await token.getAddress())).wait();
+
+  if (process.env.PASS_SIGNER) {
+    await (await nft.setPassSigner(process.env.PASS_SIGNER)).wait();
+    console.log("Pass signer   ", process.env.PASS_SIGNER);
+  }
 
   const days = BigInt(env("STAKING_DAYS", "365"));
   if (process.env.START_STAKING === "1") {

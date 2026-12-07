@@ -2,8 +2,9 @@ import { CHAIN_ID, chain } from '../chain.js'
 
 const QA = [
   ['What is Quantum Ape Club?', '1997 animated pixel apes on Robinhood Chain, an Ethereum Layer 2. Each ape is 32×32 pixels, moves (blinks, bobs, lasers, smoke) and is generated from open code.'],
-  ['How much is a mint?', 'Your first ape is free. After that each ape costs $0.10, paid in ETH. The contract reads the ETH/USD price from Chainlink at the moment you mint.'],
-  ['How many can I mint?', 'Up to 6 per wallet: 1 free + 5 paid.'],
+  ['How much is a mint?', 'Each ape costs $0.10, paid in ETH. Eligible wallets get their first ape free.'],
+  ['Who gets the free ape?', 'To keep bots out, the free mint needs a wallet that is at least 30 days old and has sent at least 50 transactions on Ethereum mainnet. The mint page checks this for you when you connect. Paid mints are open to every wallet.'],
+  ['How many can I mint?', 'Up to 6 per wallet, free ape included.'],
   ['Which wallet do I need?', `Any EVM wallet that supports custom networks, like MetaMask or Rabby. The site adds ${chain.name} (chain ID ${CHAIN_ID}) for you. You need a little ETH on ${chain.name} for gas.`],
   ['When do I see my ape?', 'All apes show a hidden image until reveal. At reveal the contract fixes a random shuffle on-chain, so nobody can pick a rare ape by timing their mint.'],
   ['What makes them quantum?', 'Every ape carries a Quantum State: Superposition (a ghost copy flickers beside it), Entangled (eyes and a particle pair change colour in sync), Tunneling (slices blink out for an instant) or Collapsed (perfectly still, the rarest). Some also have quantum backgrounds (atom orbits, a ψ wave, a Bloch sphere) or a particle: a qubit orb, an orbiting electron or a passing photon.'],

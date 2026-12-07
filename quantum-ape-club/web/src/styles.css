@@ -481,3 +481,18 @@ p { margin: 0 0 10px; }
   .wm-state { flex: 1; border: 0; padding: 0; flex-direction: column; gap: 2px; }
   .netbar { flex-direction: column; align-items: start; padding: 10px 16px; }
 }
+
+/* free mint pass */
+.pass { border: var(--b); border-radius: var(--r-sm); padding: 12px 14px; margin: 14px 0; background: var(--soft); }
+.pass p { margin: 6px 0 0; }
+.pass-head { display: flex; justify-content: space-between; align-items: center; }
+.pass-head span { font-size: 12px; font-weight: 700; }
+.pass-ok { background: #effaf3; border-color: var(--up); }
+.pass-ok .pass-head span { color: var(--up); }
+.pass-no .pass-head span { color: var(--down); }
+.pass-checking .pass-head span { animation: ping 1s infinite; }
+.pass-checks { list-style: none; padding: 0; margin: 8px 0 4px; font-size: 12px; display: grid; gap: 2px; }
+.pass-checks .ok { color: var(--up); }
+.pass-checks .no { color: var(--down); }
+.pass-checks span { color: var(--muted); }
+.pass .link { margin-top: 6px; }

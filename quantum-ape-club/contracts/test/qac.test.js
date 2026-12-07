@@ -8,7 +8,7 @@ const DAY = 86400n;
 const YEAR = 365n * DAY;
 
 async function deploy() {
-  const [owner, alice, bob, lp, community] = await ethers.getSigners();
+  const [owner, alice, bob, lp, community, signer, mallory] = await ethers.getSigners();
   const feed = await (await ethers.getContractFactory("MockPriceFeed")).deploy(8, ETH_USD);
   const nft = await (await ethers.getContractFactory("QuantumApeClub")).deploy(
     owner.address, await feed.getAddress(), 0, "ipfs://hidden.json", owner.address
@@ -19,7 +19,14 @@ async function deploy() {
   );
   await staking.setRewardToken(await token.getAddress());
   await nft.setMintOpen(true);
-  return { owner, alice, bob, lp, community, feed, nft, staking, token };
+  await nft.setPassSigner(signer.address);
+  const pass = async (wallet, deadline, by = signer) => by.signTypedData(
+    { name: "Quantum Ape Club", version: "1", chainId: (await ethers.provider.getNetwork()).chainId, verifyingContract: await nft.getAddress() },
+    { FreeMintPass: [{ name: "wallet", type: "address" }, { name: "deadline", type: "uint256" }] },
+    { wallet, deadline }
+  );
+  const later = async () => BigInt(await time.latest()) + 600n;
+  return { owner, alice, bob, lp, community, signer, mallory, feed, nft, staking, token, pass, later };
 }
 
 describe("QuantumApeClub mint", () => {
@@ -28,23 +35,58 @@ describe("QuantumApeClub mint", () => {
     expect(await nft.unitPriceWei()).to.equal(UNIT);
   });
 
-  it("first mint per wallet is free, the rest are paid", async () => {
+  it("paid mint is open to any wallet; no free ape without a pass", async () => {
     const { nft, alice } = await loadFixture(deploy);
-    expect(await nft.quote(alice.address, 1)).to.equal(0);
-    expect(await nft.quote(alice.address, 6)).to.equal(5n * UNIT);
-    await nft.connect(alice).mint(1);
-    expect(await nft.quote(alice.address, 1)).to.equal(UNIT);
+    expect(await nft.quote(1)).to.equal(UNIT);
+    expect(await nft.quoteWithPass(6)).to.equal(5n * UNIT);
     await expect(nft.connect(alice).mint(1)).to.be.revertedWithCustomError(nft, "WrongPayment");
     await nft.connect(alice).mint(2, { value: 2n * UNIT });
+    expect(await nft.tokensOfOwner(alice.address)).to.deep.equal([1n, 2n]);
+  });
+
+  it("a signed pass gives one free ape, once, and only to its wallet", async () => {
+    const { nft, alice, bob, mallory, pass, later } = await loadFixture(deploy);
+    const dl = await later();
+    const sig = await pass(alice.address, dl);
+    await expect(nft.connect(bob).mintWithPass(1, dl, sig)).to.be.revertedWithCustomError(nft, "BadPass");
+    await expect(nft.connect(alice).mintWithPass(1, dl, await pass(alice.address, dl, mallory))).to.be.revertedWithCustomError(nft, "BadPass");
+    await expect(nft.connect(alice).mintWithPass(1, dl, sig)).to.emit(nft, "FreeClaimed").withArgs(alice.address);
+    expect(await nft.balanceOf(alice.address)).to.equal(1);
+    expect(await nft.freeClaimed(alice.address)).to.equal(true);
+    await expect(nft.connect(alice).mintWithPass(1, dl, sig)).to.be.revertedWithCustomError(nft, "AlreadyClaimed");
+  });
+
+  it("pass mint: free first ape plus paid extras; expired passes and passes-off rejected", async () => {
+    const { nft, alice, bob, pass, later } = await loadFixture(deploy);
+    const dl = await later();
+    await expect(nft.connect(alice).mintWithPass(3, dl, await pass(alice.address, dl), { value: UNIT })).to.be.revertedWithCustomError(nft, "WrongPayment");
+    await nft.connect(alice).mintWithPass(3, dl, await pass(alice.address, dl), { value: 2n * UNIT });
     expect(await nft.balanceOf(alice.address)).to.equal(3);
-    expect(await nft.tokensOfOwner(alice.address)).to.deep.equal([1n, 2n, 3n]);
+    const old = BigInt(await time.latest()) - 1n;
+    await expect(nft.connect(bob).mintWithPass(1, old, await pass(bob.address, old))).to.be.revertedWithCustomError(nft, "PassExpired");
+    await nft.setPassSigner(ethers.ZeroAddress);
+    await expect(nft.connect(bob).mintWithPass(1, dl, await pass(bob.address, dl))).to.be.revertedWithCustomError(nft, "FreeMintsOff");
+  });
+
+  it("free ape still fits after paid mints, inside the 6 cap", async () => {
+    const { nft, alice, pass, later } = await loadFixture(deploy);
+    await nft.connect(alice).mint(5, { value: 5n * UNIT });
+    const dl = await later();
+    await expect(nft.connect(alice).mintWithPass(2, dl, await pass(alice.address, dl), { value: UNIT })).to.be.revertedWithCustomError(nft, "WalletLimit");
+    await nft.connect(alice).mintWithPass(1, dl, await pass(alice.address, dl));
+    expect(await nft.balanceOf(alice.address)).to.equal(6);
   });
 
   it("caps at 6 per wallet", async () => {
     const { nft, alice } = await loadFixture(deploy);
-    await nft.connect(alice).mint(6, { value: 5n * UNIT });
+    await nft.connect(alice).mint(6, { value: 6n * UNIT });
     await expect(nft.connect(alice).mint(1, { value: UNIT })).to.be.revertedWithCustomError(nft, "WalletLimit");
-    await expect(nft.connect(alice).mint(7, { value: 6n * UNIT })).to.be.revertedWithCustomError(nft, "WalletLimit");
+    await expect(nft.connect(alice).mint(7, { value: 7n * UNIT })).to.be.revertedWithCustomError(nft, "WalletLimit");
+  });
+
+  it("only owner sets the pass signer", async () => {
+    const { nft, alice } = await loadFixture(deploy);
+    await expect(nft.connect(alice).setPassSigner(alice.address)).to.be.revertedWithCustomError(nft, "OwnableUnauthorizedAccount");
   });
 
   it("refunds overpayment", async () => {
@@ -53,8 +95,8 @@ describe("QuantumApeClub mint", () => {
     const tx = await nft.connect(alice).mint(3, { value: ethers.parseEther("1") });
     const r = await tx.wait();
     const gas = r.gasUsed * r.gasPrice;
-    expect(await ethers.provider.getBalance(alice.address)).to.equal(before - 2n * UNIT - gas);
-    expect(await ethers.provider.getBalance(await nft.getAddress())).to.equal(2n * UNIT);
+    expect(await ethers.provider.getBalance(alice.address)).to.equal(before - 3n * UNIT - gas);
+    expect(await ethers.provider.getBalance(await nft.getAddress())).to.equal(3n * UNIT);
   });
 
   it("rejects stale or bad prices and falls back to a fixed price when no feed is set", async () => {
@@ -66,23 +108,23 @@ describe("QuantumApeClub mint", () => {
     await nft.connect(owner).setPriceFeed(ethers.ZeroAddress, 0);
     await expect(nft.unitPriceWei()).to.be.revertedWithCustomError(nft, "BadPrice");
     await nft.connect(owner).setFallbackPrice(123n);
-    expect(await nft.quote(alice.address, 3)).to.equal(246n);
+    expect(await nft.quote(3)).to.equal(369n);
   });
 
   it("is closed until opened and enforces max supply", async () => {
     const { nft, owner, alice } = await loadFixture(deploy);
     await nft.setMintOpen(false);
-    await expect(nft.connect(alice).mint(1)).to.be.revertedWithCustomError(nft, "MintClosed");
+    await expect(nft.connect(alice).mint(1, { value: UNIT })).to.be.revertedWithCustomError(nft, "MintClosed");
     await nft.setMintOpen(true);
     for (let left = 1995; left > 0; left -= 200) await nft.ownerMint(owner.address, Math.min(200, left));
-    await nft.connect(alice).mint(2, { value: UNIT });
+    await nft.connect(alice).mint(2, { value: 2n * UNIT });
     expect(await nft.totalSupply()).to.equal(1997);
     await expect(nft.ownerMint(owner.address, 1)).to.be.revertedWithCustomError(nft, "SoldOut");
   });
 
   it("serves hidden metadata until reveal, then can freeze", async () => {
     const { nft, alice } = await loadFixture(deploy);
-    await nft.connect(alice).mint(1);
+    await nft.connect(alice).mint(1, { value: UNIT });
     expect(await nft.tokenURI(1)).to.equal("ipfs://hidden.json");
     await nft.reveal("ipfs://CID/");
     expect(await nft.tokenURI(1)).to.equal("ipfs://CID/1.json");
@@ -96,9 +138,9 @@ describe("QuantumApeClub mint", () => {
 
   it("only owner withdraws; royalties 5%", async () => {
     const { nft, alice, owner } = await loadFixture(deploy);
-    await nft.connect(alice).mint(3, { value: 2n * UNIT });
+    await nft.connect(alice).mint(3, { value: 3n * UNIT });
     await expect(nft.connect(alice).withdraw(alice.address)).to.be.revertedWithCustomError(nft, "OwnableUnauthorizedAccount");
-    await expect(nft.withdraw(owner.address)).to.changeEtherBalance(owner, 2n * UNIT);
+    await expect(nft.withdraw(owner.address)).to.changeEtherBalance(owner, 3n * UNIT);
     const [, royalty] = await nft.royaltyInfo(1, 10000);
     expect(royalty).to.equal(500);
   });
@@ -118,9 +160,10 @@ describe("$QAPE token", () => {
 describe("ApeStaking", () => {
   async function staked() {
     const f = await deploy();
-    const { nft, staking, alice, bob } = f;
-    await nft.connect(alice).mint(3, { value: 2n * UNIT }); // ids 1,2,3
-    await nft.connect(bob).mint(1); // id 4
+    const { nft, staking, alice, bob, pass, later } = f;
+    await nft.connect(alice).mint(3, { value: 3n * UNIT }); // ids 1,2,3
+    const dl = await later();
+    await nft.connect(bob).mintWithPass(1, dl, await pass(bob.address, dl)); // id 4, free
     await nft.connect(alice).setApprovalForAll(await staking.getAddress(), true);
     await nft.connect(bob).setApprovalForAll(await staking.getAddress(), true);
     return f;

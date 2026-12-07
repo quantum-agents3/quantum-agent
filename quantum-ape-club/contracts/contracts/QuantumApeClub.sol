@@ -6,6 +6,8 @@ import {ERC2981} from "@openzeppelin/contracts/token/common/ERC2981.sol";
 import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
+import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 
 /// @notice Chainlink AggregatorV3Interface (the part this contract reads).
 interface IPriceFeed {
@@ -18,14 +20,15 @@ interface IPriceFeed {
 
 /// @title Quantum Ape Club
 /// @notice 1997 animated pixel apes on Robinhood Chain.
-///         Up to 6 per wallet. Each wallet's first ape is free; the rest cost
-///         $0.10 each, paid in ETH at the Chainlink ETH/USD price.
-contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard {
+///         Up to 6 per wallet at $0.10 each, paid in ETH at the Chainlink ETH/USD
+///         price. One free ape per wallet for wallets holding a mint pass: a
+///         signature from `passSigner`, issued off-chain to wallets that pass the
+///         anti-bot checks (wallet age and Ethereum mainnet history).
+contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard, EIP712 {
     using Strings for uint256;
 
     uint256 public constant MAX_SUPPLY = 1997;
     uint256 public constant MAX_PER_WALLET = 6;
-    uint256 public constant FREE_PER_WALLET = 1;
 
     /// @notice Price of one paid mint in USD, 18 decimals ($0.10).
     uint256 public constant MINT_PRICE_USD = 0.1e18;
@@ -49,12 +52,20 @@ contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard {
     uint256 public totalMinted;
     mapping(address => uint256) public mintedBy;
 
+    /// @notice Signs free-mint passes. address(0) turns free mints off.
+    address public passSigner;
+    /// @notice Wallets that already used their free mint.
+    mapping(address => bool) public freeClaimed;
+    bytes32 private constant PASS_TYPEHASH = keccak256("FreeMintPass(address wallet,uint256 deadline)");
+
     string private _baseTokenURI;
     string private _unrevealedURI;
 
     event MintOpenSet(bool open);
     event PriceFeedSet(address feed, uint256 maxAge);
     event FallbackPriceSet(uint256 priceWei);
+    event PassSignerSet(address signer);
+    event FreeClaimed(address indexed wallet);
     event Revealed(string baseURI);
     event MetadataFrozen();
     /// @dev EIP-4906: tells marketplaces to refresh metadata.
@@ -71,6 +82,10 @@ contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard {
     error TransferFailed();
     error NoContracts();
     error NotRevealed();
+    error FreeMintsOff();
+    error AlreadyClaimed();
+    error PassExpired();
+    error BadPass();
 
     constructor(
         address initialOwner,
@@ -78,7 +93,7 @@ contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard {
         uint256 fallbackWei,
         string memory unrevealedURI,
         address royaltyReceiver
-    ) ERC721("Quantum Ape Club", "QAPE") Ownable(initialOwner) {
+    ) ERC721("Quantum Ape Club", "QAPE") Ownable(initialOwner) EIP712("Quantum Ape Club", "1") {
         priceFeed = IPriceFeed(feed);
         fallbackPriceWei = fallbackWei;
         _unrevealedURI = unrevealedURI;
@@ -102,42 +117,58 @@ contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard {
         return (num + uint256(answer) - 1) / uint256(answer);
     }
 
-    /// @notice How many of `quantity` mints by `wallet` would be paid.
-    function paidCount(address wallet, uint256 quantity) public view returns (uint256) {
-        uint256 already = mintedBy[wallet];
-        uint256 freeLeft = already >= FREE_PER_WALLET ? 0 : FREE_PER_WALLET - already;
-        return quantity > freeLeft ? quantity - freeLeft : 0;
+    /// @notice Total cost in wei for `quantity` paid mints now.
+    function quote(uint256 quantity) public view returns (uint256) {
+        return quantity * unitPriceWei();
     }
 
-    /// @notice Total cost in wei for `wallet` to mint `quantity` now.
-    function quote(address wallet, uint256 quantity) public view returns (uint256) {
-        uint256 paid = paidCount(wallet, quantity);
-        return paid == 0 ? 0 : paid * unitPriceWei();
+    /// @notice Cost in wei of `mintWithPass(quantity, ...)`: the first ape is free.
+    function quoteWithPass(uint256 quantity) external view returns (uint256) {
+        return quantity <= 1 ? 0 : quote(quantity - 1);
     }
 
-    /// @notice Mint `quantity` apes. Send at least `quote(msg.sender, quantity)`;
+    /// @notice Paid mint, open to any wallet. Send at least `quote(quantity)`;
     ///         anything above it is refunded in the same transaction.
     function mint(uint256 quantity) external payable nonReentrant {
+        _mintFor(msg.sender, quantity, quote(quantity));
+    }
+
+    /// @notice Claim this wallet's free ape, plus `quantity - 1` paid ones, with a
+    ///         mint pass signed by `passSigner` for (msg.sender, deadline).
+    function mintWithPass(uint256 quantity, uint256 deadline, bytes calldata signature)
+        external
+        payable
+        nonReentrant
+    {
+        if (passSigner == address(0)) revert FreeMintsOff();
+        if (freeClaimed[msg.sender]) revert AlreadyClaimed();
+        if (block.timestamp > deadline) revert PassExpired();
+        bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(PASS_TYPEHASH, msg.sender, deadline)));
+        if (ECDSA.recover(digest, signature) != passSigner) revert BadPass();
+        if (quantity == 0) revert ZeroQuantity();
+        freeClaimed[msg.sender] = true;
+        emit FreeClaimed(msg.sender);
+        _mintFor(msg.sender, quantity, quote(quantity - 1));
+    }
+
+    function _mintFor(address to, uint256 quantity, uint256 cost) private {
         if (!mintOpen) revert MintClosed();
-        // One free ape per wallet: block contracts so the free mint can't be
-        // farmed through throwaway contracts in a single transaction.
-        if (msg.sender != tx.origin) revert NoContracts();
+        // block contracts so mints can't be farmed through throwaway contracts
+        if (to != tx.origin) revert NoContracts();
         if (quantity == 0) revert ZeroQuantity();
         if (totalMinted + quantity > MAX_SUPPLY) revert SoldOut();
-        if (mintedBy[msg.sender] + quantity > MAX_PER_WALLET) revert WalletLimit();
-
-        uint256 cost = quote(msg.sender, quantity);
+        if (mintedBy[to] + quantity > MAX_PER_WALLET) revert WalletLimit();
         if (msg.value < cost) revert WrongPayment(cost);
 
-        mintedBy[msg.sender] += quantity;
+        mintedBy[to] += quantity;
         uint256 next = totalMinted;
         totalMinted = next + quantity;
         for (uint256 i = 1; i <= quantity; ++i) {
-            _safeMint(msg.sender, next + i); // token ids 1..1997
+            _safeMint(to, next + i); // token ids 1..1997
         }
 
         if (msg.value > cost) {
-            (bool ok,) = payable(msg.sender).call{value: msg.value - cost}("");
+            (bool ok,) = payable(to).call{value: msg.value - cost}("");
             if (!ok) revert TransferFailed();
         }
     }
@@ -191,6 +222,12 @@ contract QuantumApeClub is ERC721, ERC2981, Ownable2Step, ReentrancyGuard {
         priceFeed = IPriceFeed(feed);
         maxPriceAge = maxAge;
         emit PriceFeedSet(feed, maxAge);
+    }
+
+    /// @notice Set who signs free-mint passes; address(0) turns free mints off.
+    function setPassSigner(address signer) external onlyOwner {
+        passSigner = signer;
+        emit PassSignerSet(signer);
     }
 
     function setFallbackPrice(uint256 priceWei) external onlyOwner {

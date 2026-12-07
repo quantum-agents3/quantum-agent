@@ -40,7 +40,7 @@ export default function Overview({ data, go }) {
         <Stat big label="Supply" value="1,997" sub="Fixed, forever" />
         <Stat big label="Minted" value={deployed ? fmt(minted) : '—'} sub={deployed ? `${fmt(1997 - minted)} left` : 'Mint not live yet'} />
         <Stat big label="Mint price" value="$0.10" sub={data.unit ? `≈ ${fmtEth(data.unit)} ETH` : 'Paid in ETH'} />
-        <Stat big label="Per wallet" value="6" sub="1st one free" />
+        <Stat big label="Per wallet" value="6" sub="1st free for eligible wallets" />
       </div>
 
       {deployed && (
@@ -51,7 +51,7 @@ export default function Overview({ data, go }) {
 
       <div className="grid-3">
         <Panel title="01 · Measure" className="step">
-          <p>Mint 1 to 6. The first ape in every wallet is free, the rest are $0.10 each in ETH. At reveal, each one collapses into its final form.</p>
+          <p>Mint 1 to 6. Each ape is $0.10 in ETH, and eligible wallets get their first one free. At reveal, each one collapses into its final form.</p>
         </Panel>
         <Panel title="02 · Entangle" className="step">
           <p>Stake your apes in the vault. They stay yours; unstake any time and they come straight back.</p>

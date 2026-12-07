@@ -123,6 +123,7 @@ export function useChainData(account) {
       // collection and wallet reads go out together: the public RPC is slow
       const userReads = account ? Promise.all([
         client.readContract({ ...n, functionName: 'mintedBy', args: [who] }),
+        client.readContract({ ...n, functionName: 'freeClaimed', args: [who] }).catch(() => false),
         client.readContract({ ...n, functionName: 'tokensOfOwner', args: [who] }),
         client.readContract({ ...s, functionName: 'stakedOf', args: [who] }),
         client.readContract({ ...s, functionName: 'earned', args: [who] }),
@@ -144,9 +145,10 @@ export function useChainData(account) {
       let user = null
       const ur = await userReads
       if (ur) {
-        const [mintedBy, owned, staked, earned, qape, approved, eth] = ur
+        const [mintedBy, freeClaimed, owned, staked, earned, qape, approved, eth] = ur
         user = {
           mintedBy: Number(mintedBy),
+          freeClaimed,
           owned: owned.map(Number),
           staked: staked.map(Number).sort((a, b) => a - b),
           earned, qape, approved, eth,
