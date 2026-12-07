@@ -158,3 +158,5 @@ p.jwallet.ok-line{display:block;padding:12px 16px;margin:0;border-style:solid;bo
 [data-theme=light] .lbv{color:#0a8a4a;background:rgba(10,138,74,.12)}
 @media(max-width:560px){.jwallet{grid-template-columns:1fr}.jwopts{justify-items:start;text-align:left;max-width:none}}
 p.jwallet.ok-line.solo{margin:22px auto 0;max-width:460px}
+.jwallet b .jplus{margin-left:8px;padding:2px 9px;border-radius:99px;background:rgba(138,107,255,.14);color:#b9a8ff;font:600 12px var(--mono);vertical-align:1px}
+[data-theme=light] .jwallet b .jplus{color:#5a3fd6}

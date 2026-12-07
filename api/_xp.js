@@ -5,16 +5,16 @@ import { get, list, put, BlobPreconditionFailedError } from '@vercel/blob'
 // updated with ETag checks so two writes at once never overwrite each other.
 // Files in /api that start with "_" are helpers, not endpoints.
 
-export const XP = { task: 10, invite: 100, checkin: 20 }
+export const XP = { task: 10, invite: 100, checkin: 20, wallet: 10 }
 // Quantum Credit in US dollars: promotional usage credit, not cash.
-export const CREDIT = { task: 1, invite: 5, streak: 10 }
+export const CREDIT = { task: 1, invite: 5, streak: 10, wallet: 1 }
 // A streak bonus is paid each time the check-in streak reaches a multiple of this.
 export const STREAK_DAYS = 7
 export const TASKS = 4
 const PATH = 'xp/state.json'
 
-export const xpOf = u => u.t * XP.task + u.inv * XP.invite + u.ci * XP.checkin
-export const creditOf = u => u.t * CREDIT.task + u.inv * CREDIT.invite + (u.sb || 0) * CREDIT.streak
+export const xpOf = u => u.t * XP.task + u.inv * XP.invite + u.ci * XP.checkin + (u.wv ? XP.wallet : 0)
+export const creditOf = u => u.t * CREDIT.task + u.inv * CREDIT.invite + (u.sb || 0) * CREDIT.streak + (u.wv ? CREDIT.wallet : 0)
 export const today = () => new Date().toISOString().slice(0, 10)
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10)
 

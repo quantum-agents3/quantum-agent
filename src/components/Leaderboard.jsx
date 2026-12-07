@@ -5,6 +5,7 @@ import { CREDIT, POINTS, STREAK_DAYS, fetchBoard, usd } from '../xp.js'
 const EARN = [
   ['Each early access task', POINTS.task, CREDIT.task, 'four tasks, once'],
   ['Each friend you invite', POINTS.invite, CREDIT.invite, 'when they finish the tasks'],
+  ['Verify your wallet', POINTS.wallet, CREDIT.wallet, 'sign a free message, once'],
   ['Daily check-in', POINTS.checkin, 0, 'once a day, resets 00:00 UTC'],
   [`${STREAK_DAYS}-day check-in streak`, `${STREAK_DAYS}d`, CREDIT.streak, `every ${STREAK_DAYS} days in a row`],
 ]

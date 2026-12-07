@@ -1,4 +1,4 @@
-import { mutate, readState } from './_xp.js'
+import { CREDIT, XP, mutate, readState } from './_xp.js'
 import { recoverAddress, walletMessage } from './_wallet.js'
 
 // Wallet ownership check for early access members.
@@ -47,7 +47,7 @@ export async function POST(request) {
       return { result: {} }
     })
     if (r.error) return json(r.status, { ok: false, error: r.error })
-    return json(200, { ok: true, verified: true, already: Boolean(r.already) })
+    return json(200, { ok: true, verified: true, already: Boolean(r.already), xp: r.already ? 0 : XP.wallet, credit: r.already ? 0 : CREDIT.wallet })
   } catch (e) {
     console.error('wallet verify failed', e?.message)
     return json(502, { ok: false, error: 'Could not save. Please try again.' })

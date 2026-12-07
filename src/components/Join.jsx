@@ -42,7 +42,7 @@ export default function Join() {
           {walletRef && (!pass || pass.ref !== walletRef) ? (
             <>
               <h2>Verify your <span className="grad">wallet</span>.</h2>
-              <p className="soft mt16">Sign a free message to prove the wallet you joined with is yours.</p>
+              <p className="soft mt16">Sign a free message to prove the wallet you joined with is yours, and earn {POINTS.wallet} XP and {usd(CREDIT.wallet)} in Quantum Credit.</p>
               <WalletCheck refCode={walletRef} standalone />
             </>
           ) : pass ? (
@@ -301,7 +301,7 @@ function WalletCheck({ refCode, wallet, verified, onVerified, standalone }) {
     setState({ busy: true, msg: '', err: false, done: false })
     const r = await verifyWallet(refCode)
     if (r.ok) {
-      setState({ busy: false, msg: r.already ? 'This wallet is already verified.' : 'Wallet verified. Thanks!', err: false, done: true })
+      setState({ busy: false, msg: r.already ? 'This wallet is already verified.' : `Wallet verified: +${POINTS.wallet} XP and +${usd(CREDIT.wallet)} credit.`, err: false, done: true })
       onVerified?.()
       xpChanged()
     } else setState({ busy: false, msg: r.error, err: true, done: false })
@@ -309,15 +309,15 @@ function WalletCheck({ refCode, wallet, verified, onVerified, standalone }) {
 
   if (done) {
     return standalone
-      ? <p className="jwallet ok-line solo"><span className="jwv">✓</span> Wallet verified. You can close this page.</p>
-      : <p className="jwallet ok-line"><span className="jwv">✓</span> Wallet {short(wallet)} verified</p>
+      ? <p className="jwallet ok-line solo"><span className="jwv">✓</span> {state.msg || 'Wallet verified.'} You can close this page.</p>
+      : <p className="jwallet ok-line"><span className="jwv">✓</span> {state.msg && !state.msg.startsWith('This') ? state.msg : `Wallet ${short(wallet)} verified`}</p>
   }
   return (
     <div className={`jwallet${standalone ? ' solo' : ''}`}>
       {!standalone && (
         <div>
-          <b>Verify your wallet</b>
-          <p>Sign a free message to prove {wallet ? short(wallet) : 'your wallet'} is yours. Verified members get a ✓ on the leaderboard. No transaction, no gas.</p>
+          <b>Verify your wallet <span className="jplus">+{POINTS.wallet} XP · {usd(CREDIT.wallet)}</span></b>
+          <p>Sign a free message to prove {wallet ? short(wallet) : 'your wallet'} is yours. You get {POINTS.wallet} XP, {usd(CREDIT.wallet)} in Quantum Credit and a ✓ on the leaderboard. No transaction, no gas.</p>
         </div>
       )}
       {inWallet ? (
