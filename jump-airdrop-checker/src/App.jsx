@@ -1,7 +1,6 @@
 import { useState } from "react";
 import Checker from "./components/Checker.jsx";
-import { Ticker, Header, Hero, Tokenomics, Estimate, Distribution, HowItWorks, Faq, Footer } from "./components/Sections.jsx";
-import { bandOf } from "./lib/model.js";
+import { Header, Footer, MethodNote } from "./components/Sections.jsx";
 
 export default function App() {
   const [result, setResult] = useState(null);
@@ -9,22 +8,17 @@ export default function App() {
 
   return (
     <>
-      <Ticker />
       <div className="wrap">
         <Header />
-        <Hero />
-        <div className="grid">
-          <aside className="left">
-            <Checker result={result} setResult={setResult} scenarioId={scenarioId} setScenarioId={setScenarioId} />
-          </aside>
-          <main className="right">
-            <Tokenomics />
-            <Estimate />
-            <Distribution youBand={result ? bandOf(result.xp) : null} />
-            <HowItWorks />
-            <Faq />
-          </main>
-        </div>
+        <main className="checker-main">
+          <div className="intro">
+            <div className="eyebrow">Jumper Loyalty Pass · $JUMP</div>
+            <h1>$JUMP airdrop checker</h1>
+            <p>Paste a public wallet address to see your Loyalty Pass XP and an unofficial Level 10+ allocation estimate. No wallet connection, no signatures, ever.</p>
+          </div>
+          <Checker result={result} setResult={setResult} scenarioId={scenarioId} setScenarioId={setScenarioId} />
+          <MethodNote />
+        </main>
       </div>
       <Footer />
     </>

@@ -188,3 +188,20 @@ footer li{margin:5px 0}
 p.fine{margin:10px 0 0}
 footer p{margin:0 0 8px}
 .k b{font-size:18px}
+
+/* ---- focused single-column checker layout ---- */
+.checker-main{max-width:540px;margin:0 auto;padding:12px 0 24px}
+.intro{text-align:center;margin-bottom:20px}
+.intro .eyebrow{color:var(--amber)}
+.intro h1{font-size:clamp(28px,6vw,40px);font-weight:700;margin-top:8px}
+.intro p{color:var(--muted);font-size:15px;margin:12px auto 0;max-width:44ch}
+.checker-main .left,.checker-main .checker{position:static;max-height:none}
+.method{margin-top:16px}
+.method .method-body{padding:0 18px 16px}
+.method .method-body p{margin:0 0 10px;color:#CBD0DD;font-size:13.5px;line-height:1.55}
+.method .formula{margin:0 0 10px}
+footer .foot-inner{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+footer .foot-inner .fine{max-width:62ch}
+.foot-links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.foot-links a{color:var(--muted);font-size:13px;font-weight:500}
+.foot-links a:hover{color:var(--lime)}

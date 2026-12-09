@@ -172,7 +172,6 @@ export default function Checker({ result, setResult, scenarioId, setScenarioId }
 
       {result && <Results result={result} scenario={scenario} />}
 
-      <p className="fine">{DISCLAIMER}</p>
       <div className="safety">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFB547" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" /><path d="M12 8v5M12 16.5v.5" />
