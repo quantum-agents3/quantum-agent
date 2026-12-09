@@ -72,7 +72,7 @@ export function Tokenomics() {
       <div className="list">
         <Item title="Legion public sale">$48.6M pledged; 9,690 participants chased a $3M hard cap (29 Sep – 2 Oct 2026). ~55% of accepted sale allocation went to existing community wallets, weighted by Loyalty Pass ranking.</Item>
         <Item title="Vesting">Public sale: 50% at TGE, the rest linearly over 4 months. Investors unlock from month 12, team from month 24.</Item>
-        <Item title="Still unannounced: TGE date and claim">No exact TGE date, no XP conversion rate, no snapshot and no official claim checker have been published. Anyone selling you one today is guessing.</Item>
+        <Item title="Still unannounced: TGE date and claim">No exact TGE date, no XP conversion rate, no snapshot and no official claim checker have been published.</Item>
       </div>
     </section>
   );
@@ -127,7 +127,7 @@ export function Distribution({ youBand }) {
     <section className="sec card" id="distribution">
       <SecHead eyebrow="Community snapshots" title="XP distribution — where the top wallets sit" />
       <p className="note">
-        Jumper doesn't publish an official public top-wallets table, so beware sites showing invented “top 10” lists.
+        Jumper doesn't publish an official public top-wallets table.
         The bands below come from community snapshots of Jumper's Loyalty Pass leaderboard — the 11 Sep, 24 Sep and
         6 Oct 2026 snapshots agree with each other — but they are community measurements, not official Jumper
         publications. <a href="https://jumper.exchange/profile" {...ext}>Check your own live rank on the official profile leaderboard →</a>
@@ -183,7 +183,7 @@ export function HowItWorks() {
 const FAQS = [
   ["Is the $JUMP airdrop officially confirmed?", "The $JUMP token and its 33.33% community allocation are confirmed, and Jumper has said XP will play a role in community distribution. But as of December 2026, no free-airdrop formula, snapshot date, conversion rate or claim portal has been officially announced. This page never presents the estimate as an official allocation."],
   ["Why did the live lookup fail for my wallet?", "The live lookup reads Jumper's public leaderboard data from your browser. If your network or an ad-blocker blocks that call, or the leaderboard service rate-limits it, use “Enter your XP manually” — open jumper.exchange/profile, connect your wallet there, and copy the XP number into this checker. Tier, rank band and estimate are then computed locally with the same model. A wallet with no Loyalty Pass activity at all correctly shows 0 XP."],
-  ["Is the estimate my share of the full 33.33% community bucket?", "No — and any checker that promises that is misleading you. The 33.33% bucket (333.3M $JUMP) is labelled only “distributed to the community” in Jumper's Legion sale document; it must also cover Jumper Perps incentives and future programs, and no XP-specific share has ever been published. Comparable bridge/aggregator launches (LayerZero 8.5%, Wormhole 6.17%, deBridge 6%, Jupiter 10% of total supply) are why this checker models the XP pool at 5% / 10% / 20% of total supply instead."],
+  ["Is the estimate my share of the full 33.33% community bucket?", "No. The 33.33% bucket (333.3M $JUMP) is labelled only “distributed to the community” in Jumper's Legion sale document; it must also cover Jumper Perps incentives and future programs, and no XP-specific share has ever been published. Comparable bridge/aggregator launches (LayerZero 8.5%, Wormhole 6.17%, deBridge 6%, Jupiter 10% of total supply) are why this checker models the XP pool at 5% / 10% / 20% of total supply instead."],
   ["Why does the checker show no allocation below 500 XP?", "The model assumes a Level 10 (500 XP) eligibility cutoff — the most-discussed cutoff in the community, because ~82% of wallets sit below 100 XP and airdrops typically filter that zone as sybil/inactive. This is an expectation, NOT an official Jumper rule: no cutoff has been announced. If Jumper ends up rewarding lower levels too, sub-500 XP wallets would receive something — this checker simply doesn't speculate on it."],
   ["What about xPerps points?", "xPerps are a separate Jumper Perps points program (2.4M points had been distributed by 10 Nov 2026, at ~1M per week since). Jumper has announced no xPerps → $JUMP conversion and no statement that xPerps and Loyalty XP share one pool — Perps launched with its own unquantified “$JUMP incentives”, which if anything would come out of the same community bucket and shrink the XP-only share. This checker therefore does not merge xPerps into the XP estimate; your Pass level only boosts xPerps earnings (1.10× at L10–14, 1.15× at L15–24, 1.20× at L25+)."],
   ["How do I earn more XP before TGE?", "Swaps and bridges on Jumper earn XP (calculated monthly, credited in the first week of the following month), Missions pay 5–30 XP each, Jumper Earn deposits pay XP, and Perps trading earns separate xPerps points boosted by your Pass level. Consistency across months and chains weighs more than one big swap."],
