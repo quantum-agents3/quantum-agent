@@ -224,7 +224,10 @@ export function Header() {
     <header className="top">
       <div className="brand">
         <div className="mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 16l7-9 7 9" stroke="#0B1020" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1020" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 13l7-6.5L19 13" strokeWidth="2.6" />
+            <path d="M5 18.5l7-6.5 7 6.5" strokeWidth="2.6" opacity="0.45" />
+          </svg>
         </div>
         <div><b>$JUMP Airdrop Checker</b><small>Unofficial · community tool</small></div>
       </div>
