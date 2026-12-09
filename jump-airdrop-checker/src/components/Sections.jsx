@@ -13,6 +13,9 @@ export function Header() {
         <div><b>$JUMP Airdrop Checker</b><small>Unofficial · community tool</small></div>
       </div>
       <nav className="links">
+        <a href="#checker">Checker</a>
+        <a href="#how">How it works</a>
+        <a href="#community">Community</a>
         <a className="keep" href="https://jumper.exchange/profile" {...ext}>Official profile ↗</a>
       </nav>
     </header>
@@ -21,7 +24,7 @@ export function Header() {
 
 export function MethodNote() {
   return (
-    <div className="faq method">
+    <div className="faq method" id="how">
       <details>
         <summary>How this estimate works</summary>
         <div className="method-body">
@@ -44,7 +47,7 @@ export function MethodNote() {
 
 export function Footer() {
   return (
-    <footer>
+    <footer id="community">
       <div className="wrap foot-inner">
         <a className="tg-cta" href="https://t.me/shadatofficialYT" {...ext}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

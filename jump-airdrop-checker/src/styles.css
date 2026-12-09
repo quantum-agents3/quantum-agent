@@ -31,7 +31,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
 
 /* header */
 .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 8px}
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;margin-bottom:8px;background:rgba(11,16,32,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .wrap-pad{display:contents}
+section[id],div[id="how"],footer[id]{scroll-margin-top:76px}
+#checker{scroll-margin-top:84px}
 .brand{display:flex;align-items:center;gap:12px}
 .mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#D7F94E,#AEDD1F);display:grid;place-items:center;box-shadow:0 4px 16px rgba(198,241,53,.28),inset 0 1px 0 rgba(255,255,255,.35)}
 .brand b{font-family:var(--display);font-size:18px;display:block;line-height:1.1}
@@ -52,7 +55,8 @@ nav.links a:hover{color:var(--text);background:var(--panel2);text-decoration:non
 /* layout */
 .grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:28px;align-items:start;padding-bottom:60px}
 .left{position:sticky;top:58px;max-height:calc(100vh - 74px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;border-radius:var(--r)}
-@media (max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.left{position:static;max-height:none;overflow:visible}nav.links a:not(.keep){display:none}}
+@media (max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.left{position:static;max-height:none;overflow:visible}}
+@media (max-width:560px){header.top{flex-direction:column;align-items:flex-start;gap:10px}nav.links{gap:4px}nav.links a{padding:6px 9px;font-size:12.5px}}
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .checker{background:linear-gradient(180deg,rgba(198,241,53,.06),rgba(255,255,255,.03) 40%);border-color:rgba(198,241,53,.22)}
