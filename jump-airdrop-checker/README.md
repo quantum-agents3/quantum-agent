@@ -1,4 +1,4 @@
-# $JUMP Airdrop Checker (unofficial)
+# Jumper Airdrop Checker (unofficial)
 
 Vite + React single-page app. No backend, no wallet connection.
 
