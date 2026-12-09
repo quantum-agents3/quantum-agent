@@ -5,7 +5,7 @@ export function Header() {
     <header className="top">
       <div className="brand">
         <div className="mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="#0B1020">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#1A0E3B">
             <path d="M13 2L4 13.5a.7.7 0 00.55 1.14H10l-1 7.2a.55.55 0 001 .4l9-11.74a.7.7 0 00-.55-1.13H13.2L14.3 2.7A.55.55 0 0013 2z" />
           </svg>
         </div>

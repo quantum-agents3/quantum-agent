@@ -6,7 +6,7 @@ const SEGMENTS = [
   { lo: 30, hi: 50, w: 17.8, c: "rgba(255,255,255,.13)", label: "30–50" },
   { lo: 50, hi: 100, w: 14.6, c: "rgba(255,181,71,.35)", label: "50–100" },
   { lo: 100, hi: 500, w: 14.5, c: "rgba(143,163,255,.45)", label: "100–500" },
-  { lo: 500, hi: 7900, w: 3.1, c: "rgba(198,241,53,.75)", label: "" },
+  { lo: 500, hi: 7900, w: 3.1, c: "rgba(167,139,250,.85)", label: "" },
 ];
 
 function markerLeft(xp) {
