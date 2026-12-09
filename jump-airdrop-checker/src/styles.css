@@ -6,7 +6,7 @@
   --amber:#FFB547; --amber-soft:rgba(255,181,71,.12);
   --red:#FF7A6B;
   --r:18px; --r-sm:12px;
-  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+  --display:"Outfit",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
@@ -17,7 +17,7 @@ body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--text);font:15px
 a{color:var(--lime);text-decoration:none}
 a:hover{text-decoration:underline}
 .num{font-variant-numeric:tabular-nums}
-h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.02em;margin:0}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
 
 /* ticker */
@@ -37,7 +37,7 @@ section[id],div[id="how"],footer[id]{scroll-margin-top:76px}
 #checker{scroll-margin-top:84px}
 .brand{display:flex;align-items:center;gap:12px}
 .mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#D7F94E,#AEDD1F);display:grid;place-items:center;box-shadow:0 4px 16px rgba(198,241,53,.28),inset 0 1px 0 rgba(255,255,255,.35)}
-.brand b{font-family:var(--display);font-size:18px;display:block;line-height:1.1}
+.brand b{font-family:var(--display);font-weight:500;font-size:18px;display:block;line-height:1.1}
 .brand small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:600}
 nav.links{display:flex;gap:6px;flex-wrap:wrap}
 nav.links a{color:var(--muted);font-size:13.5px;font-weight:500;padding:7px 12px;border-radius:999px}
@@ -105,7 +105,7 @@ input.in::placeholder{color:var(--dim)}
 .alloc{margin-top:10px;border-radius:var(--r-sm);padding:16px;background:linear-gradient(135deg,rgba(198,241,53,.16),rgba(198,241,53,.04));border:1px solid rgba(198,241,53,.35)}
 .alloc .lbl2{font-size:11.5px;color:var(--muted);font-weight:500;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .alloc .tag{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);font-weight:600}
-.alloc .big{font-family:var(--display);font-size:34px;font-weight:700;color:var(--lime);line-height:1.15;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.alloc .big{font-family:var(--display);font-size:34px;font-weight:600;color:var(--lime);line-height:1.15;margin:4px 0 8px;font-variant-numeric:tabular-nums}
 .alloc .usd{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .alloc .usd div{background:rgba(0,0,0,.25);border-radius:10px;padding:8px 10px}
 .alloc .usd span{font-size:11px;color:var(--muted);display:block}
@@ -197,7 +197,7 @@ footer p{margin:0 0 8px}
 .checker-main{max-width:540px;margin:0 auto;padding:12px 0 24px}
 .intro{text-align:center;margin-bottom:20px}
 .intro .eyebrow{color:var(--amber)}
-.intro h1{font-size:clamp(28px,6vw,40px);font-weight:700;margin-top:8px}
+.intro h1{font-size:clamp(30px,6.5vw,46px);font-weight:400;letter-spacing:-.015em;margin-top:8px}
 .intro p{color:var(--muted);font-size:15px;margin:12px auto 0;max-width:44ch}
 .checker-main .left,.checker-main .checker{position:static;max-height:none}
 .method{margin-top:16px}
