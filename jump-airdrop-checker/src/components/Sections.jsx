@@ -46,6 +46,12 @@ export function Footer() {
   return (
     <footer>
       <div className="wrap foot-inner">
+        <a className="tg-cta" href="https://t.me/shadatofficialYT" {...ext}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21.9 4.3l-3.3 15.6c-.25 1.1-.9 1.37-1.82.85l-5.03-3.7-2.43 2.34c-.27.27-.5.5-1 .5l.35-5.07 9.2-8.3c.4-.36-.09-.56-.62-.2L4.9 13.1l-4.9-1.53c-1.07-.33-1.1-1.07.22-1.58l19.2-7.4c.9-.33 1.68.2 1.38 1.7z"/>
+          </svg>
+          <span><b>Join here for early free Airdrop information</b><small>Powered by Shadat official Community</small></span>
+        </a>
         <p className="fine">
           Independent, unofficial community tool — not affiliated with, endorsed by, or operated by
           Jumper or LI.FI. Nothing here is financial advice. Never enter a seed phrase or private key

@@ -205,3 +205,12 @@ footer .foot-inner .fine{max-width:62ch}
 .foot-links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .foot-links a{color:var(--muted);font-size:13px;font-weight:500}
 .foot-links a:hover{color:var(--lime)}
+
+/* ---- telegram community CTA ---- */
+.tg-cta{display:inline-flex;align-items:center;gap:12px;text-decoration:none;padding:12px 18px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(41,171,226,.16),rgba(41,171,226,.06));border:1px solid rgba(41,171,226,.35);
+  color:#CFE9F7;transition:border-color .15s,transform .1s}
+.tg-cta:hover{border-color:rgba(41,171,226,.7);text-decoration:none;transform:translateY(-1px)}
+.tg-cta svg{color:#29ABE2;flex:none}
+.tg-cta b{display:block;font-size:14px;color:var(--text);font-weight:600}
+.tg-cta small{display:block;font-size:12px;color:#8FB8CE;margin-top:1px}
